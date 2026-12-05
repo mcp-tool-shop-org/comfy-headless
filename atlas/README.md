@@ -1,14 +1,14 @@
 # comfy-headless: how it works
 
-Mapped at 2026-12-05 from commit e682c20 by Atlas 1.26.0.
+Mapped at 2026-12-05 from commit ed4f7be by Atlas 1.28.0.
 
 ## What this is
 
 9 parts, mostly Python (83 files), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 4 doors; the busiest is CI, which reaches 3 parts. It publishes to PyPI and a container image. It deploys a site to GitHub Pages. People run comfy-headless.
 
-## What changed since 2026-11-12 (9fde86d)
+## What changed since 2026-12-05 (e682c20)
 
-Nothing structural changed since 2026-11-12; 3 files changed content.
+Nothing structural changed since 2026-12-05; 1 file changed content.
 
 ## What comes in
 
@@ -64,7 +64,7 @@ No two parts export a helper that looks alike.
 
 ## Hand-authored
 
-People write .github/, assets/, docs/, the repository root and site/; 2 writes with paths built at run time may land here.
+People write .github/, the repository root and site/. The data in assets/ and docs/ is written by no code this map names; 2 writes with paths built at run time may land here.
 
 ## Where to start
 

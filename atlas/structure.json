@@ -21,7 +21,7 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "9cc270422c6e99d65755f3ea3bf7f4ea66277d73ef4c7088014ed0f3133abd66",
+          "hash": "7738b4039432a0b920131737c01ad7830a21d7565e9a85ccb5466366edf56851",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -1496,7 +1496,11 @@
           "names": [
             "comfy_headless/__init__.py"
           ],
-          "path": "comfy_headless/test_runner_ui.py"
+          "path": "comfy_headless/test_runner_ui.py",
+          "selfRun": {
+            "in": "comfy_headless",
+            "run": "python test_runner_ui.py"
+          }
         },
         {
           "exports": [
@@ -2438,6 +2442,58 @@
       "files": [
         {
           "hash": "0eb1e9add84d5f12fde1771092c4c360dc33cbc462cff79bbb9fce63d8f3efe3",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "defineConfig"
+                }
+              ],
+              "purl": "pkg:npm/astro",
+              "specifier": "astro/config",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40tailwindcss/vite",
+              "specifier": "@tailwindcss/vite",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            },
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40tailwindcss/vite"
+            },
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/astro"
+            }
+          ],
           "path": "site/astro.config.mjs"
         },
         {
@@ -2451,6 +2507,38 @@
         {
           "constantOnly": true,
           "hash": "ee756dfba4122d2acc94a39b2555d9f200fff56a87a8c0b10f9cd01df26a8b62",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "docsLoader"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/loaders",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "docsSchema"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/schema",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            }
+          ],
           "path": "site/src/content.config.ts"
         },
         {
@@ -2491,6 +2579,92 @@
         },
         {
           "hash": "391533713539035d3c92282579d43de0f137067867fdb502d7eaea3c74601d2a",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/BaseLayout.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/Hero.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 5,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/Section.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 6,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/FeatureGrid.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 7,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/DataTable.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 8,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/CodeCardGrid.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 9,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/ApiList.astro",
+              "typeOnly": false
+            }
+          ],
           "importOrder": [
             "site/src/styles/global.css",
             "site/src/site-config.ts"
@@ -2499,11 +2673,38 @@
             "site/src/site-config.ts",
             "site/src/styles/global.css"
           ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/site-theme"
+            }
+          ],
           "path": "site/src/pages/index.astro"
         },
         {
           "constantOnly": true,
           "hash": "0e66f1f22b88af099c7c6f6d60cadfcd6f8a3204e75c71709158c2e63ecd1e35",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "SiteConfig",
+                  "type": true
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme",
+              "typeOnly": true
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/site-theme"
+            }
+          ],
           "path": "site/src/site-config.ts"
         },
         {
@@ -2564,7 +2765,11 @@
             "comfy_headless/validation.py",
             "comfy_headless/workflows.py"
           ],
-          "path": "tests/atheris_runner.py"
+          "path": "tests/atheris_runner.py",
+          "selfRun": {
+            "in": "tests",
+            "run": "python atheris_runner.py"
+          }
         },
         {
           "exports": [
@@ -2587,7 +2792,11 @@
             "run_targeted_fuzz"
           ],
           "hash": "824f6c619d67d1d16f32af1980651d56a745ee77a5a63c1184675fd6862759d9",
-          "path": "tests/run_fuzz.py"
+          "path": "tests/run_fuzz.py",
+          "selfRun": {
+            "in": "tests",
+            "run": "python run_fuzz.py"
+          }
         },
         {
           "hash": "b3f2c0be2837c1d2f3febb725e1e3a1a9fb80b8a1aae6a7e3ab89f2f869fb391",
@@ -2610,6 +2819,7 @@
             "comfy_headless/workflows.py"
           ],
           "path": "tests/test_addressing.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2625,6 +2835,7 @@
             "comfy_headless/exceptions.py"
           ],
           "path": "tests/test_audio_profile.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2632,7 +2843,8 @@
           "importsFiles": [
             "comfy_headless/cleanup.py"
           ],
-          "path": "tests/test_cleanup.py"
+          "path": "tests/test_cleanup.py",
+          "pytestStyle": true
         },
         {
           "hash": "72c5e55922026cd272ade8b0488c3758426697668ff78b786220b2422896de10",
@@ -2644,7 +2856,8 @@
             "comfy_headless/__init__.py",
             "comfy_headless/cleanup.py"
           ],
-          "path": "tests/test_cleanup_extended.py"
+          "path": "tests/test_cleanup_extended.py",
+          "pytestStyle": true
         },
         {
           "hash": "f42291e0e0e4e6e242d9c1fa5cb726e14539960f8a69710f2691f811aa1d68b0",
@@ -2653,6 +2866,7 @@
             "comfy_headless/exceptions.py"
           ],
           "path": "tests/test_client.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2662,6 +2876,7 @@
             "comfy_headless/exceptions.py"
           ],
           "path": "tests/test_client_coverage.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2672,6 +2887,7 @@
             "comfy_headless/retry.py"
           ],
           "path": "tests/test_client_generation.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2691,6 +2907,7 @@
             "comfy_headless/video.py"
           ],
           "path": "tests/test_client_upload.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2703,7 +2920,8 @@
             "comfy_headless/__init__.py",
             "comfy_headless/config.py"
           ],
-          "path": "tests/test_config.py"
+          "path": "tests/test_config.py",
+          "pytestStyle": true
         },
         {
           "hash": "be782d32d618fe32b0634b77997b221f7ac89612bf7fda241dcbe68180ac4963",
@@ -2712,6 +2930,7 @@
             "comfy_headless/config.py"
           ],
           "path": "tests/test_config_extended.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2741,6 +2960,7 @@
             "comfy_headless/workflows.py"
           ],
           "path": "tests/test_error_paths.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2748,7 +2968,8 @@
           "importsFiles": [
             "comfy_headless/exceptions.py"
           ],
-          "path": "tests/test_exceptions.py"
+          "path": "tests/test_exceptions.py",
+          "pytestStyle": true
         },
         {
           "hash": "9cec905e67b33ce8fdfdbc9fce872bd734c45f40edeab6d9ff2528abeb298c60",
@@ -2761,6 +2982,7 @@
             "comfy_headless/exceptions.py"
           ],
           "path": "tests/test_exceptions_extended.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2774,6 +2996,7 @@
             "comfy_headless/feature_flags.py"
           ],
           "path": "tests/test_feature_flags_extended.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2796,6 +3019,7 @@
             "comfy_headless/workflows.py"
           ],
           "path": "tests/test_fuzz.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2803,7 +3027,8 @@
           "importsFiles": [
             "comfy_headless/health.py"
           ],
-          "path": "tests/test_health.py"
+          "path": "tests/test_health.py",
+          "pytestStyle": true
         },
         {
           "hash": "37f93e0b11508ccc0ab50e0c7e1310caf9e71b68e62d6843eae61df9118b6f4c",
@@ -2815,21 +3040,24 @@
             "comfy_headless/__init__.py",
             "comfy_headless/health.py"
           ],
-          "path": "tests/test_health_extended.py"
+          "path": "tests/test_health_extended.py",
+          "pytestStyle": true
         },
         {
           "hash": "ab201d58d5dd08be415ddb5167986335bba1ac09275e8ea13de2543d5d44b2c1",
           "importsFiles": [
             "comfy_headless/help_system.py"
           ],
-          "path": "tests/test_help_system.py"
+          "path": "tests/test_help_system.py",
+          "pytestStyle": true
         },
         {
           "hash": "32670b726bf83f73c6b748255d5b175d02eee42f23510067d5b28bf711cd2426",
           "importsFiles": [
             "comfy_headless/http_client.py"
           ],
-          "path": "tests/test_http_client.py"
+          "path": "tests/test_http_client.py",
+          "pytestStyle": true
         },
         {
           "hash": "bece74c73704907982e31e1b0823d0abe1de97abb49f861ddee2eeb994af6937",
@@ -2844,6 +3072,7 @@
             "comfy_headless/http_client.py"
           ],
           "path": "tests/test_http_client_extended.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2859,6 +3088,7 @@
             "comfy_headless/inference.py"
           ],
           "path": "tests/test_inference.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2868,6 +3098,7 @@
             "comfy_headless/feature_flags.py"
           ],
           "path": "tests/test_init_extended.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2894,21 +3125,24 @@
             "comfy_headless/video.py",
             "comfy_headless/workflows.py"
           ],
-          "path": "tests/test_integration.py"
+          "path": "tests/test_integration.py",
+          "pytestStyle": true
         },
         {
           "hash": "bc483db5574583e516adda308abf0d0be6c8e8e971e92a1259592b0acfe3fc96",
           "importsFiles": [
             "comfy_headless/intelligence.py"
           ],
-          "path": "tests/test_intelligence.py"
+          "path": "tests/test_intelligence.py",
+          "pytestStyle": true
         },
         {
           "hash": "c23c94cfc6d627a64d4383d899a728c0990f206ca5547466d9070821284d60a8",
           "importsFiles": [
             "comfy_headless/intelligence.py"
           ],
-          "path": "tests/test_intelligence_coverage.py"
+          "path": "tests/test_intelligence_coverage.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -2930,6 +3164,7 @@
             "scripts/gen_kb.py"
           ],
           "path": "tests/test_kb.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2943,6 +3178,7 @@
             "comfy_headless/logging_config.py"
           ],
           "path": "tests/test_logging_config_extended.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2957,7 +3193,8 @@
             "comfy_headless/__main__.py",
             "comfy_headless/feature_flags.py"
           ],
-          "path": "tests/test_main.py"
+          "path": "tests/test_main.py",
+          "pytestStyle": true
         },
         {
           "hash": "c62a7fe1178d9b72b8404aca1a8e51df86539ac62cda77e0bacd7c9d67cf984e",
@@ -2967,6 +3204,7 @@
             "comfy_headless/feature_flags.py"
           ],
           "path": "tests/test_main_extended.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2982,6 +3220,7 @@
             "comfy_headless/metadata.py"
           ],
           "path": "tests/test_metadata.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2989,7 +3228,8 @@
           "names": [
             "comfy_headless/http_client.py"
           ],
-          "path": "tests/test_optional_dep_annotations.py"
+          "path": "tests/test_optional_dep_annotations.py",
+          "pytestStyle": true
         },
         {
           "hash": "d31db8827917aa451c5281b3469bcb92a449d6e5d9012cd7b200ad8c6181ab92",
@@ -3016,6 +3256,7 @@
             "comfy_headless/workflows.py"
           ],
           "path": "tests/test_profile_contract.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3040,7 +3281,8 @@
             "comfy_headless/video.py",
             "comfy_headless/workflows.py"
           ],
-          "path": "tests/test_property_based.py"
+          "path": "tests/test_property_based.py",
+          "pytestStyle": true
         },
         {
           "hash": "edca1366b2ff8baa435e2e9cb55cbdca212ee768cd3803e2493c82d8d971470c",
@@ -3053,6 +3295,7 @@
             "comfy_headless/retry.py"
           ],
           "path": "tests/test_retry.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3066,6 +3309,7 @@
             "comfy_headless/retry.py"
           ],
           "path": "tests/test_retry_extended.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3079,6 +3323,7 @@
             "comfy_headless/secrets.py"
           ],
           "path": "tests/test_secrets_extended.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3100,6 +3345,7 @@
             "comfy_headless/websocket_client.py"
           ],
           "path": "tests/test_security_features.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3108,6 +3354,7 @@
             "comfy_headless/websocket_client.py"
           ],
           "path": "tests/test_security_limits.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3116,6 +3363,7 @@
             "comfy_headless/workflows.py"
           ],
           "path": "tests/test_snapshots.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3126,7 +3374,8 @@
           "names": [
             "comfy_headless/__init__.py"
           ],
-          "path": "tests/test_test_runner_ui.py"
+          "path": "tests/test_test_runner_ui.py",
+          "pytestStyle": true
         },
         {
           "hash": "55e6bd93884b9f952fc71f6893c1e211cdeb1f23755251be2569fcfd970993c3",
@@ -3134,7 +3383,8 @@
             "comfy_headless/theme.py",
             "comfy_headless/ui.py"
           ],
-          "path": "tests/test_theme.py"
+          "path": "tests/test_theme.py",
+          "pytestStyle": true
         },
         {
           "hash": "ace8399ef4a09ab3d0ce371b992327660e6e37b7c0009f1095a2ce3ede944662",
@@ -3142,6 +3392,7 @@
             "comfy_headless/three_d.py"
           ],
           "path": "tests/test_three_d.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3149,7 +3400,8 @@
           "importsFiles": [
             "comfy_headless/ui.py"
           ],
-          "path": "tests/test_ui.py"
+          "path": "tests/test_ui.py",
+          "pytestStyle": true
         },
         {
           "hash": "2baa75903fc33e6c2b11621d50d9aa1354fe5d504d43832a0007ff45943bf231",
@@ -3162,6 +3414,7 @@
             "comfy_headless/validation.py"
           ],
           "path": "tests/test_validation.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3170,6 +3423,7 @@
             "comfy_headless/video.py"
           ],
           "path": "tests/test_video.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3185,6 +3439,7 @@
             "comfy_headless/video.py"
           ],
           "path": "tests/test_video_coverage.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3198,6 +3453,7 @@
             "comfy_headless/websocket_client.py"
           ],
           "path": "tests/test_websocket_client.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3213,6 +3469,7 @@
             "comfy_headless/websocket_client.py"
           ],
           "path": "tests/test_websocket_extended.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3220,7 +3477,8 @@
           "importsFiles": [
             "comfy_headless/workflows.py"
           ],
-          "path": "tests/test_workflows.py"
+          "path": "tests/test_workflows.py",
+          "pytestStyle": true
         }
       ],
       "globs": [
@@ -4144,9 +4402,9 @@
       "to": "scripts"
     }
   ],
-  "engine": "1.26.0",
+  "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "e682c208c4c966aa605d6f2e37be935c0926d58c",
+    "commit": "ed4f7becc75272adb44bc16676d0e3c394c0d1bf",
     "tracked": 180
   },
   "landings": [
@@ -4362,7 +4620,71 @@
       "writers": []
     }
   ],
+  "manifests": [
+    {
+      "name": "site",
+      "path": "site/package.json",
+      "private": true,
+      "role": "installed",
+      "roleFrom": "door Deploy site to GitHub Pages, job build, step Install site dependencies: npm ci in site",
+      "version": "0.0.1"
+    }
+  ],
   "overlaps": [],
+  "packageDependencies": [
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@astrojs/starlight",
+      "purl": "pkg:npm/%40astrojs/starlight",
+      "range": "^0.42.1",
+      "version": "0.42.6",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@mcptoolshop/site-theme",
+      "purl": "pkg:npm/%40mcptoolshop/site-theme",
+      "range": "^0.2.4",
+      "version": "0.2.6",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@tailwindcss/vite",
+      "purl": "pkg:npm/%40tailwindcss/vite",
+      "range": "^4.2.0",
+      "version": "4.2.1",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "astro",
+      "purl": "pkg:npm/astro",
+      "range": "^7.4.14",
+      "version": "7.4.14",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "tailwindcss",
+      "purl": "pkg:npm/tailwindcss",
+      "range": "^4.2.0",
+      "version": "4.2.1",
+      "versionFrom": "site/package-lock.json"
+    }
+  ],
+  "packageFacts": 1,
+  "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
   "testFiles": 55,
