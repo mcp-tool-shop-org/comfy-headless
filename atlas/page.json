@@ -33,21 +33,23 @@
   "changes": {
     "fileCounts": {
       "added": 0,
-      "changed": 3,
+      "assigned": 0,
+      "changed": 1,
       "moved": 0,
-      "parts": 2,
-      "removed": 0
+      "parts": 1,
+      "removed": 0,
+      "unassigned": 0
     },
     "items": [
       {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-11-12; 3 files changed content.",
+        "sentence": "Nothing structural changed since 2026-12-05; 1 file changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "9fde86d166725bba8e80971fb5bc83818b30c165",
-      "generatedAt": "2026-11-12T19:28:02.131Z"
+      "commit": "e682c208c4c966aa605d6f2e37be935c0926d58c",
+      "generatedAt": "2026-12-05T18:24:55.740Z"
     },
     "unchanged": true
   },
@@ -56,7 +58,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "e682c208c4c966aa605d6f2e37be935c0926d58c",
+  "commit": "ed4f7becc75272adb44bc16676d0e3c394c0d1bf",
   "defaultBranch": "main",
   "derived": "9 parts, mostly Python (83 files), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 4 doors; the busiest is CI, which reaches 3 parts. It publishes to PyPI and a container image. It deploys a site to GitHub Pages. People run comfy-headless.",
   "doors": [
@@ -227,7 +229,7 @@
       "to": "comfy_headless"
     }
   ],
-  "engine": "1.26.0",
+  "engine": "1.28.0",
   "generated": [
     {
       "into": true,
@@ -237,7 +239,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-05T18:24:55.740Z",
+  "generatedAt": "2026-12-05T20:31:20.537Z",
   "limits": [
     "1 import could not be resolved: `tests/run_fuzz.py` imports `comfy_headless.tests.test_fuzz`, which is no module on its import path and no declared dependency.",
     "2 writes and 1 read use paths built at run time and are not named here.",
