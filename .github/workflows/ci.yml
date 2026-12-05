@@ -233,7 +233,6 @@ jobs:
         run: |
           pip install -e ".[full]"
           pip-audit
-        continue-on-error: true
 
   secret-scan:
     name: Secret Scanning

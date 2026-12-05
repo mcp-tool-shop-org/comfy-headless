@@ -21,7 +21,7 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "9cb2bebb83d0180462bab990168796177a88f35e2bf999ffaefe573728852ad5",
+          "hash": "9cc270422c6e99d65755f3ea3bf7f4ea66277d73ef4c7088014ed0f3133abd66",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -2441,11 +2441,11 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "e73c414d980ca4ca98b0c4918bd7d0f71d0b97698c8bb2875a8a262c48bc02f9",
+          "hash": "455b6f483979b0c1c09db5bc1f72dfa890df1a2b2f51b87e7b9d18d633e5716a",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "c1a30f1c6d1e4abe8b46397f48f1743b845830c8eef2b56231fe4d25f16b9e83",
+          "hash": "a08a85e2ef6a8d413ac538abab2b106f5c1e96ebe183787d4fdc683bb248f4da",
           "path": "site/package.json"
         },
         {
@@ -4146,7 +4146,7 @@
   ],
   "engine": "1.26.0",
   "generatedFrom": {
-    "commit": "9fde86d166725bba8e80971fb5bc83818b30c165",
+    "commit": "e682c208c4c966aa605d6f2e37be935c0926d58c",
     "tracked": 180
   },
   "landings": [
