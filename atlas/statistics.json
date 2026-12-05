@@ -193,28 +193,28 @@
         "path": "CHANGELOG.md"
       },
       {
-        "commits": 2,
-        "lines": 675,
+        "commits": 3,
+        "lines": 816,
         "path": "README.es.md"
       },
       {
-        "commits": 2,
-        "lines": 595,
+        "commits": 3,
+        "lines": 763,
         "path": "README.fr.md"
       },
       {
-        "commits": 2,
-        "lines": 580,
+        "commits": 3,
+        "lines": 727,
         "path": "README.hi.md"
       },
       {
-        "commits": 2,
-        "lines": 679,
+        "commits": 3,
+        "lines": 835,
         "path": "README.it.md"
       },
       {
-        "commits": 2,
-        "lines": 661,
+        "commits": 3,
+        "lines": 841,
         "path": "README.ja.md"
       },
       {
@@ -223,18 +223,18 @@
         "path": "README.md"
       },
       {
-        "commits": 2,
-        "lines": 594,
+        "commits": 3,
+        "lines": 741,
         "path": "README.pt-BR.md"
       },
       {
-        "commits": 2,
-        "lines": 572,
+        "commits": 3,
+        "lines": 723,
         "path": "README.zh.md"
       },
       {
-        "commits": 6,
-        "lines": 158,
+        "commits": 7,
+        "lines": 167,
         "path": "atlas/README.md"
       },
       {
@@ -243,18 +243,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 6,
-        "lines": 468,
+        "commits": 7,
+        "lines": 507,
         "path": "atlas/page.json"
       },
       {
-        "commits": 6,
-        "lines": 1029,
+        "commits": 7,
+        "lines": 1104,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 6,
-        "lines": 6565,
+        "commits": 7,
+        "lines": 6581,
         "path": "atlas/structure.json"
       },
       {
@@ -573,8 +573,8 @@
         "path": "site/astro.config.mjs"
       },
       {
-        "commits": 6,
-        "lines": 6383,
+        "commits": 7,
+        "lines": 6642,
         "path": "site/package-lock.json"
       },
       {
@@ -693,51 +693,51 @@
     "level": "low",
     "reason": "fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions"
   },
-  "generatedAt": "2026-11-12T19:28:02.131Z",
+  "generatedAt": "2026-12-05T18:24:55.740Z",
   "generatedFrom": {
-    "commit": "9fde86d166725bba8e80971fb5bc83818b30c165"
+    "commit": "e682c208c4c966aa605d6f2e37be935c0926d58c"
   },
   "pairs": [
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     }
   ],
@@ -751,16 +751,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "both",
-    "headDate": "2026-11-11T18:34:07-05:00",
+    "headDate": "2026-11-12T18:34:45-05:00",
     "inScopeFiles": 185,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 23,
+    "qualifyingCommits": 25,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-05-15T23:34:07.000Z",
+    "since": "2026-05-16T23:34:45.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
