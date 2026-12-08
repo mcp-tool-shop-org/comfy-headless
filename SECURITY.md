@@ -4,8 +4,8 @@
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 2.5.x   | :white_check_mark: |
-| < 2.5   | :x:                |
+| 3.1.x   | :white_check_mark: |
+| < 3.1   | :x:                |
 
 ## Reporting a Vulnerability
 
@@ -34,7 +34,7 @@ When reporting a vulnerability, please include:
 1. **Acknowledgment** - We'll acknowledge receipt within 48 hours
 2. **Assessment** - We'll assess severity and impact within 7 days
 3. **Fix timeline** - Critical issues: 7 days, High: 14 days, Medium: 30 days
-4. **Disclosure** - We'll coordinate disclosure timing with you
+4. **Disclosure** - We'll coordinate public disclosure timing with you within a 90-day SLA (or earlier once a fix is released)
 5. **Credit** - We'll credit you in the security advisory (unless you prefer anonymity)
 
 ## Security Best Practices
@@ -98,7 +98,7 @@ print(api_key)  # Output: SecretValue(****)
 
 ## Security Updates
 
-Security updates are released as patch versions (e.g., 2.5.1 -> 2.5.2).
+Security updates are released as patch versions (e.g., 3.1.0 -> 3.1.1).
 
 To stay updated:
 1. Watch this repository for releases

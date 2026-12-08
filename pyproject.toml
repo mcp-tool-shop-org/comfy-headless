@@ -95,6 +95,18 @@ docs = [
     "mkdocstrings[python]>=0.24.0",
 ]
 
+[dependency-groups]
+ci = [
+    "ruff==0.15.17",
+    "pip-audit>=2.7.0",
+    "build>=1.2.0",
+    "twine>=5.0.0",
+    "h2>=4.0.0",
+]
+
+[tool.uv]
+environments = ["python_full_version >= '3.11'"]
+
 [project.urls]
 Homepage = "https://github.com/mcp-tool-shop-org/comfy-headless"
 Documentation = "https://github.com/mcp-tool-shop-org/comfy-headless#readme"
@@ -173,6 +185,7 @@ markers = [
     "integration: marks tests that require external services",
 ]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.coverage.run]
 source = ["comfy_headless"]
