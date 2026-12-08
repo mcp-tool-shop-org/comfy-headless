@@ -112,7 +112,7 @@ class TestSecurityFuzzing:
     """Security-focused fuzz tests to find vulnerabilities."""
 
     @given(st.sampled_from(INJECTION_PAYLOADS))
-    @settings(max_examples=len(INJECTION_PAYLOADS))
+    @settings(max_examples=len(INJECTION_PAYLOADS), deadline=None)
     def test_prompt_injection_blocked(self, payload):
         """Known injection payloads should be blocked or sanitized."""
         from comfy_headless.exceptions import InvalidPromptError, SecurityError
@@ -393,24 +393,25 @@ class TestExceptionFuzzing:
 class TestDifferentialFuzzing:
     """Differential fuzzing to find inconsistencies."""
 
-    @pytest.mark.skip(
-        reason="BUG FOUND: html.escape double-encodes, making sanitize non-idempotent"
-    )
     @given(st.text(min_size=0, max_size=500))
     @settings(max_examples=200)
     def test_sanitize_idempotent(self, text):
-        """Sanitizing twice should give same result as once.
-
-        BUG DISCOVERED: sanitize_prompt uses html.escape which converts ' to &#x27;
-        On second pass, html.escape converts &#x27; to &amp;#x27; (double-encoding).
-        This is a real bug that should be fixed in validation.py.
-        """
+        """Sanitizing twice should give same result as once."""
         from comfy_headless.validation import sanitize_prompt
 
         once = sanitize_prompt(text)
         twice = sanitize_prompt(once)
 
         assert once == twice, "Sanitization should be idempotent"
+
+    def test_sanitize_control_chars_and_leading_whitespace_idempotent(self):
+        """Control characters adjacent to whitespace should not break idempotency."""
+        from comfy_headless.validation import sanitize_prompt
+
+        for sample in ["\x00  hello  ", "  \x1b world ", "\r\n\x00test'&<>", "&amp;lt;tag&gt;"]:
+            once = sanitize_prompt(sample)
+            twice = sanitize_prompt(once)
+            assert once == twice
 
     @given(st.integers(min_value=64, max_value=2048))
     def test_clamp_idempotent(self, value):

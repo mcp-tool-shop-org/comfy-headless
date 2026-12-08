@@ -26,7 +26,6 @@ Usage:
     )
 """
 
-import html
 import re
 from pathlib import Path
 from typing import Any
@@ -120,6 +119,21 @@ PATH_TRAVERSAL_PATTERNS = [
 # =============================================================================
 
 
+# HTML entities emitted by html.escape(s, quote=True)
+_UNESCAPED_AMP_RE = re.compile(r"&(?!(?:amp|lt|gt|quot|#x27);)")
+
+
+def _escape_html_idempotent(text: str) -> str:
+    """Escape HTML special characters without double-encoding already-escaped entities."""
+    return (
+        _UNESCAPED_AMP_RE.sub("&amp;", text)
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace('"', "&quot;")
+        .replace("'", "&#x27;")
+    )
+
+
 def validate_prompt(
     prompt: str,
     *,
@@ -148,7 +162,9 @@ def validate_prompt(
     if not prompt:
         raise InvalidPromptError("Prompt cannot be empty")
 
-    # Strip whitespace
+    # Remove dangerous characters and strip whitespace before length/injection checks
+    for char in DANGEROUS_CHARS:
+        prompt = prompt.replace(char, "")
     prompt = prompt.strip()
 
     if len(prompt) < min_length:
@@ -156,10 +172,6 @@ def validate_prompt(
 
     if len(prompt) > max_length:
         raise InvalidPromptError(f"Prompt too long (maximum {max_length} characters)")
-
-    # Remove dangerous characters
-    for char in DANGEROUS_CHARS:
-        prompt = prompt.replace(char, "")
 
     # Check for injection patterns BEFORE escaping (so patterns can match raw input)
     if check_injection:
@@ -180,7 +192,7 @@ def validate_prompt(
 
     # Escape HTML if not allowed (after injection check)
     if not allow_html:
-        prompt = html.escape(prompt)
+        prompt = _escape_html_idempotent(prompt)
 
     return prompt
 
@@ -448,7 +460,7 @@ if PYDANTIC_AVAILABLE:
             # Remove dangerous characters
             for char in DANGEROUS_CHARS:
                 v = v.replace(char, "")
-            return html.escape(v)
+            return _escape_html_idempotent(v)
 
         @field_validator("prompt")
         @classmethod
@@ -490,7 +502,7 @@ if PYDANTIC_AVAILABLE:
         def sanitize_prompt(cls, v: str) -> str:
             for char in DANGEROUS_CHARS:
                 v = v.replace(char, "")
-            return html.escape(v)
+            return _escape_html_idempotent(v)
 
     class ModelReference(BaseModel):
         """Validated model reference."""

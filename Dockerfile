@@ -1,16 +1,16 @@
-FROM python:3.11-slim AS builder
+FROM python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 AS builder
 
 WORKDIR /build
 
-COPY pyproject.toml README.md LICENSE ./
+COPY --from=ghcr.io/astral-sh/uv:0.13.7@sha256:96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490 /uv /usr/local/bin/uv
+COPY pyproject.toml uv.lock README.md LICENSE ./
 COPY comfy_headless/ comfy_headless/
 
-RUN python -m venv /opt/venv
-ENV PATH="/opt/venv/bin:$PATH"
-RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir ".[ui,ai,websocket,health]"
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
+    PATH="/opt/venv/bin:$PATH"
+RUN uv sync --frozen --no-default-groups --no-editable --extra ui --extra ai --extra websocket --extra health
 
-FROM python:3.11-slim
+FROM python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
 
 RUN groupadd -r comfy && useradd -r -g comfy comfy
 

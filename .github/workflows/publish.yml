@@ -8,49 +8,70 @@ on:
       dry_run:
         description: 'Dry run (test build without publishing)'
         required: false
-        default: 'false'
+        default: 'true'
         type: boolean
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify release tag matches pyproject.toml version
+        if: github.event_name == 'release'
+        run: |
+          VERSION=$(python3 -c "import tomllib; print(tomllib.loads(open('pyproject.toml','rb').read().decode())['project']['version'])")
+          TAG="${GITHUB_REF_NAME#v}"
+          echo "Tag: ${GITHUB_REF_NAME} -> ${TAG} | Package: ${VERSION}"
+          if [ "${VERSION}" != "${TAG}" ]; then
+            echo "::error::Release tag ${TAG} does not match pyproject.toml version ${VERSION}"
+            exit 1
+          fi
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
 
-      - name: Install build dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install build twine
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install build tools from lockfile
+        run: uv sync --frozen --no-default-groups --group ci
 
       - name: Build package
-        run: python -m build
+        run: uv run --no-sync python -m build
 
       - name: Check package
-        run: twine check dist/*
+        run: uv run --no-sync twine check dist/*
 
-      - name: Test import
+      - name: Test import from wheel
         run: |
-          python -m pip install dist/*.whl
-          python -c "from comfy_headless import ComfyClient; print('Import successful')"
+          uv export --frozen --no-dev --no-emit-project --format requirements.txt -o /tmp/core-reqs.txt
+          uv venv /tmp/smoke-venv
+          uv pip install --python /tmp/smoke-venv/bin/python --require-hashes -r /tmp/core-reqs.txt
+          uv pip install --python /tmp/smoke-venv/bin/python --no-deps dist/*.whl
+          /tmp/smoke-venv/bin/python -c "from comfy_headless import ComfyClient; print('Import successful')"
 
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
           path: dist/
@@ -58,52 +79,64 @@ jobs:
   test-install:
     needs: build
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
     strategy:
-      # One OS per studio CI policy. windows-latest was removed: it broke the
-      # matrix on every release, and because a failed matrix cancels the run,
-      # publish-pypi was skipped -- which is why PyPI stalled at 2.5.3 while
-      # tags v2.5.1 and v2.5.4 were cut. The wheel was verified to install and
-      # run on Windows locally (import + `comfy-headless --version`); the
-      # failure was in the job, not the package.
       matrix:
         os: [ubuntu-latest]
         python-version: ['3.11', '3.12']
 
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
 
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
       - name: Download build artifacts
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
           path: dist/
 
-      - name: Install from wheel
+      - name: Install from wheel with locked core dependencies
         shell: bash
-        run: pip install dist/*.whl
+        run: |
+          uv export --frozen --no-dev --no-emit-project --format requirements.txt -o /tmp/core-reqs.txt
+          uv venv /tmp/install-venv
+          uv pip install --python /tmp/install-venv/bin/python --require-hashes -r /tmp/core-reqs.txt
+          uv pip install --python /tmp/install-venv/bin/python --no-deps dist/*.whl
 
       - name: Test import
-        run: python -c "from comfy_headless import ComfyClient; print('Import successful')"
+        run: /tmp/install-venv/bin/python -c "from comfy_headless import ComfyClient; print('Import successful')"
 
       - name: Test CLI
-        run: comfy-headless --version
+        run: /tmp/install-venv/bin/comfy-headless --version
 
   publish-pypi:
     needs: [build, test-install]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'false')
     environment:
       name: pypi
       url: https://pypi.org/project/comfy-headless/
     permissions:
+      contents: read
       id-token: write  # Required for trusted publishing
 
     steps:
       - name: Download build artifacts
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
           path: dist/
@@ -114,16 +147,19 @@ jobs:
   docker:
     needs: [build, test-install]
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     if: github.event_name == 'release'
     permissions:
       contents: read
       packages: write
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Log in to GHCR
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
@@ -131,7 +167,7 @@ jobs:
 
       - name: Extract metadata
         id: meta
-        uses: docker/metadata-action@v6
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
@@ -141,7 +177,7 @@ jobs:
             type=raw,value=latest,enable={{is_default_branch}}
 
       - name: Build and push
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           push: true

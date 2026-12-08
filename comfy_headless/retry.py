@@ -140,7 +140,7 @@ def retry_with_backoff(
             # Choose wait strategy based on jitter setting
             if _jitter:
                 wait_strategy = wait_exponential_jitter(
-                    initial=_backoff_base,
+                    multiplier=_backoff_base,
                     max=_backoff_max,
                     jitter=_backoff_max / 2,  # Up to half of max as jitter
                 )
@@ -316,7 +316,7 @@ def retry_async(
         def decorator(func):
             if _jitter:
                 wait_strategy = wait_exponential_jitter(
-                    initial=_backoff_base,
+                    multiplier=_backoff_base,
                     max=_backoff_max,
                 )
             else:

@@ -13,7 +13,7 @@ Thank you for your interest in contributing! This document provides guidelines a
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/mcp-tool-shop/comfy-headless.git
+   git clone https://github.com/mcp-tool-shop-org/comfy-headless.git
    cd comfy-headless
    ```
 
