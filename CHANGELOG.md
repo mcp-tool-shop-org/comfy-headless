@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.2] - 2026-12-08
+
+### Security
+
+- **OpenSSF Scorecard & Best Practices hardening:** Added CodeQL (`.github/workflows/codeql.yml`) and OpenSSF Scorecard (`.github/workflows/scorecard.yml`) workflows, `permissions: {}` defaults with job-scoped read-only/OIDC permissions, `persist-credentials: false`, Dependabot config updates, and OpenSSF Best Practices Passing badge.
+- **Supply-chain pinning & dependency audit gates:** Committed `uv.lock` for frozen builds, pinned GitHub Actions to commit SHAs, enforced `pip-audit` against OSV in CI, and updated `site/` dependencies (`astro`, `postcss-selector-parser` override, and lockfile fixes) to clear Dependabot alerts.
+- **Fuzzing & validation hardening:** Made `sanitize_prompt` idempotent (fixed HTML entity double-encoding and control-character edge cases), re-enabled `test_sanitize_idempotent` fuzz tests, and updated `tests/Dockerfile.atheris` and `Dockerfile`.
+
+### Fixed
+
+- **CI & release hygiene:** Pinned `pypa/gh-action-pypi-publish` to commit SHA, added `uv lock --check` and Atlas `1.28.0` verification in CI, and updated `comfy_headless/logging_config.py` and `comfy_headless/retry.py`.
+
 ## [3.1.1] - 2026-10-14
 
 ### Security
