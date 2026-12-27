@@ -15,10 +15,18 @@ import { config } from '../site-config';
   description={config.description}
   logoBadge={config.logoBadge}
   brandName={config.brandName}
+  handbookUrl={config.handbookUrl}
+  handbookLabel={config.handbookLabel}
   repoUrl={config.repoUrl}
-  npmUrl={config.npmUrl}
+  packageUrl={config.packageUrl}
+  packageLabel={config.packageLabel}
   footerText={config.footerText}
-  nav={config.sections.map(s => ({ href: `#${s.id}`, label: s.title }))}
+  nav={[
+    { href: '#features', label: 'Features' },
+    { href: '#extras', label: 'Extras' },
+    { href: '#quickstart', label: 'Quick start' },
+    { href: '#design', label: 'Design' },
+  ]}
 >
   <Hero {...config.hero} />
 

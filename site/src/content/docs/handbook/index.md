@@ -6,19 +6,47 @@ sidebar:
 ---
 
 Welcome to the **Comfy Headless Handbook**. This guide takes you from zero to generating
-images and video through ComfyUI programmatically, without ever opening a node graph.
+images, video, 3D meshes, and audio through ComfyUI programmatically, without ever opening
+a node graph.
+
+<div class="ch-cta-row">
+  <a class="ch-btn-primary" href="getting-started/">Getting Started →</a>
+  <a class="ch-btn-secondary" href="profiles/">The Six Profiles</a>
+  <a class="ch-home-link" href="../">← Comfy Headless Home</a>
+</div>
 
 ## What Comfy Headless actually is
 
 It is a **graph emitter and poller**. You call a Python function; it builds a ComfyUI
-API-format JSON graph, POSTs it to `/prompt`, polls `/history` until the job finishes, and
-returns the output paths.
+API-format JSON graph, submits it to `/prompt`, polls `/history` until the job finishes,
+and fetches the generated files via `/view`.
 
-```
-your call ─→ build API-format graph ─→ POST /prompt ─→ poll /history ─→ GET /view
-                     │
-                     └─ validated against GET /object_info
-```
+<div class="ch-flow-grid">
+  <div class="ch-card">
+    <span class="ch-step-badge">Stage 1</span>
+    <h3>Your Python Call</h3>
+    <p>Invoke <code>generate_image()</code>, <code>generate_video()</code>, <code>generate_3d()</code>, <code>generate_audio()</code>, or <code>run_inference()</code> with a preset.</p>
+  </div>
+  <div class="ch-card">
+    <span class="ch-step-badge">Stage 2</span>
+    <h3>Build API-Format Graph</h3>
+    <p>Composes a verified ComfyUI JSON graph using recorded core or pack-declared node types.</p>
+  </div>
+  <div class="ch-card">
+    <span class="ch-step-badge">Stage 3</span>
+    <h3>POST /prompt &amp; Poll /history</h3>
+    <p>Submits the graph to your local or remote ComfyUI server and tracks progress via HTTP polling or WebSocket.</p>
+  </div>
+  <div class="ch-card">
+    <span class="ch-step-badge">Stage 4</span>
+    <h3>Retrieve via GET /view</h3>
+    <p>Returns a consistent Python dict carrying output paths, metadata, and seed ready for <code>get_file()</code>.</p>
+  </div>
+</div>
+
+<div class="ch-validation-note">
+  <strong>Catalog Preflight:</strong> Every emitted node type is validated against live <code>GET /object_info</code> so missing custom packs raise a clear <code>MissingNodePackError</code> before you spend a run.
+</div>
 
 Holding that model in your head explains most of the library's behaviour. It does not wrap
 ComfyUI's Python internals and does not run models itself — it composes node graphs and
@@ -55,36 +83,38 @@ v3.1 grows the library from two workflow surfaces to **six profiles** — Image,
 ComfyUI's own validation rules. Meshes (Hunyuan3D-2), music (ACE-Step 1.5), captions and
 detections (Florence-2), and PNG provenance round-trips all ride the same routes the
 library already used; no new endpoints, the same dict-returning call shape. See
-[The Six Profiles](../profiles/).
+[The Six Profiles](profiles/).
 
 ## Where to go next
 
 | You want to | Read |
-|-------------|------|
-| Install and generate your first image | [Getting Started](../getting-started/) |
-| Learn the day-to-day API | [Usage](../usage/) |
-| Meshes, music, captions, provenance | [The Six Profiles](../profiles/) |
-| Pick a video model for your GPU | [Video Models](../video-models/) |
-| Configure URLs, timeouts, features | [Configuration](../configuration/) |
-| Look up an exact signature | [API Reference](../api-reference/) |
-| Understand the internals | [Architecture](../architecture/) |
-| You are new to all of this | [For Beginners](../beginners/) |
+| :--- | :--- |
+| Install and generate your first image | [Getting Started](getting-started/) |
+| Learn the day-to-day API | [Usage](usage/) |
+| Meshes, music, captions, provenance | [The Six Profiles](profiles/) |
+| Pick a video model for your GPU | [Video Models](video-models/) |
+| Configure URLs, timeouts, features | [Configuration](configuration/) |
+| Look up an exact signature | [API Reference](api-reference/) |
+| Understand the internals | [Architecture](architecture/) |
+| You are new to all of this | [For Beginners](beginners/) |
 
 ## At a glance
 
-- **Six profiles** — Image, Video, 3D, Inference, Metadata, Audio
-- **8 image presets** — `draft`, `fast`, `quality`, `hd`, `portrait`, `landscape`,
-  `cinematic`, `square` — plus Qwen-Image txt2img, edit and ControlNet
-- **26 video presets** across **9 model families**, including true Hunyuan 1.5 i2v
-- **3D** (Hunyuan3D-2 → GLB) and **audio** (ACE-Step 1.5 → flac/mp3/opus) on all-core
-  graphs
-- **Modular installs** — core is ~2MB; AI, WebSocket, UI, health, validation and tracing
-  are opt-in extras
-- **Structured errors** — every exception carries a code, a message and a hint
-- **Python 3.10+**, MIT licensed
-
-## Requirements
-
-A running ComfyUI instance is required — Comfy Headless is a client, not a renderer. It
-defaults to `http://localhost:8188`. Optional AI prompt enhancement needs a local
-[Ollama](https://ollama.com/).
+<div class="ch-glance-grid">
+  <div class="ch-card">
+    <h3>Six Unified Profiles</h3>
+    <p>Image (8 presets + Qwen-Image), Video (26 presets across 9 families), 3D (Hunyuan3D-2 → GLB), Audio (ACE-Step 1.5 → flac/mp3/opus), Inference, and PNG Provenance.</p>
+  </div>
+  <div class="ch-card">
+    <h3>All-Core Defaults</h3>
+    <p>Six of nine video families plus 3D and Audio run on stock ComfyUI core nodes with zero wrapper packs required.</p>
+  </div>
+  <div class="ch-card">
+    <h3>Modular ~2 MB Core</h3>
+    <p>Install only what you need: <code>[ai]</code>, <code>[websocket]</code>, <code>[ui]</code>, <code>[health]</code>, <code>[validation]</code>, and <code>[observability]</code> load lazily.</p>
+  </div>
+  <div class="ch-card">
+    <h3>Python 3.10+ · MIT</h3>
+    <p>Structured errors with code, message, and hint; defaults to <code>http://localhost:8188</code> with optional local <a href="https://ollama.com/">Ollama</a> prompt enhancement.</p>
+  </div>
+</div>
