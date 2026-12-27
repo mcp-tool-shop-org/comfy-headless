@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="comfy-headless">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#09090b" stroke="#27272a" stroke-width="2" />
+  <circle cx="50" cy="14" r="4.5" fill="#34d399" />
+  <text x="30" y="42" text-anchor="middle" fill="#fafafa" font-family="system-ui, -apple-system, sans-serif" font-size="26" font-weight="700" letter-spacing="-0.03em">CH</text>
+</svg>

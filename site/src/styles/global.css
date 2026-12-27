@@ -1,3 +1,43 @@
 @import "tailwindcss";
 @import "@mcptoolshop/site-theme/styles/theme.css";
 @source "../../node_modules/@mcptoolshop/site-theme";
+
+@theme {
+  --color-accent: #34d399;
+}
+
+/* Preserve newlines and wrap long CLI/Python cards cleanly with zero horizontal scrollbars (WCAG 2.1 AA) */
+pre,
+[data-copy-card] p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: visible;
+}
+
+/* Keep landing page table headers unbroken at normal word boundaries on desktop */
+table th {
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+table td {
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 640px) {
+  table th {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

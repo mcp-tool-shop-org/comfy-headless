@@ -1,8 +1,10 @@
-/* Align Starlight with @mcptoolshop/site-theme dark palette */
-:root {
+/* Dark theme Pipeline Emerald + Carbon Raised Expressive Code parity (WCAG 2.1 AA >= 4.5:1) */
+:root,
+:root[data-theme='dark'] {
   --sl-color-accent-low: #022c22;
   --sl-color-accent: #34d399;
   --sl-color-accent-high: #6ee7b7;
+  --sl-color-text-invert: #09090b;
   --sl-color-bg-nav: #09090b;
   --sl-color-bg-sidebar: #09090b;
   --sl-color-bg: #09090b;
@@ -14,4 +16,232 @@
   --sl-color-white: #fafafa;
   --sl-color-text: #e4e4e7;
   --sl-color-text-accent: #6ee7b7;
+  --ch-surface-raised: #18181b;
+  --ch-border-subtle: #27272a;
+  --ch-border-interactive: #71717a;
+  --ch-action-bg: #fafafa;
+  --ch-action-text: #09090b;
+  --ch-action-hover: #e4e4e7;
+  --ch-heading: #fafafa;
+  --ch-muted: #d4d4d8;
+  --ec-codeBg: #18181b;
+  --ec-brdCol: #27272a;
+  --ec-brdRad: 12px;
+  --ec-frm-edBg: #18181b;
+  --ec-frm-edActTabBg: #18181b;
+  --ec-frm-edTabBarBg: #111113;
+  --ec-frm-edTabBarBrdBtmCol: #27272a;
+  --ec-frm-trmBg: #18181b;
+  --ec-frm-trmTtbBg: #111113;
+  --ec-frm-trmTtbBrdBtmCol: #27272a;
+  --ec-frm-frameBoxShdCssVal: none;
+}
+
+/* Light theme Pine Emerald + clean light surfaces (WCAG 2.1 AA >= 5.4:1) */
+:root[data-theme='light'] {
+  --sl-color-accent-low: #d1fae5;
+  --sl-color-accent: #047857;
+  --sl-color-accent-high: #065f46;
+  --sl-color-text-invert: #ffffff;
+  --sl-color-bg-nav: #ffffff;
+  --sl-color-bg-sidebar: #fafafa;
+  --sl-color-bg: #ffffff;
+  --sl-color-black: #ffffff;
+  --sl-color-hairline-light: #e4e4e7;
+  --sl-color-hairline: #d4d4d8;
+  --sl-color-gray-6: #f4f4f5;
+  --sl-color-gray-5: #d4d4d8;
+  --sl-color-white: #09090b;
+  --sl-color-text: #27272a;
+  --sl-color-text-accent: #047857;
+  --ch-surface-raised: #f4f4f5;
+  --ch-border-subtle: #d4d4d8;
+  --ch-border-interactive: #52525b;
+  --ch-action-bg: #18181b;
+  --ch-action-text: #fafafa;
+  --ch-action-hover: #27272a;
+  --ch-heading: #09090b;
+  --ch-muted: #3f3f46;
+  --ec-codeBg: #f4f4f5;
+  --ec-brdCol: #d4d4d8;
+  --ec-brdRad: 12px;
+  --ec-frm-edBg: #f4f4f5;
+  --ec-frm-edActTabBg: #f4f4f5;
+  --ec-frm-edTabBarBg: #e4e4e7;
+  --ec-frm-edTabBarBrdBtmCol: #d4d4d8;
+  --ec-frm-trmBg: #f4f4f5;
+  --ec-frm-trmTtbBg: #e4e4e7;
+  --ec-frm-trmTtbBrdBtmCol: #d4d4d8;
+  --ec-frm-frameBoxShdCssVal: none;
+}
+
+/* WCAG 1.4.11 >= 3.0:1 non-text border contrast on Starlight Search trigger and Expressive Code Copy controls */
+site-search button[data-open-modal],
+.expressive-code .copy button {
+  border-color: var(--ch-border-interactive) !important;
+  opacity: 1 !important;
+}
+
+/* Wrap long Expressive Code lines cleanly so zero unfocusable horizontal scrollbars occur */
+.expressive-code pre > code,
+.expressive-code .ec-line .code {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere;
+}
+
+/* Keep dense technical tables readable inside Starlight's column without mid-word th breaks on desktop */
+.sl-markdown-content table {
+  display: table;
+  width: 100%;
+  overflow-x: visible;
+}
+
+.sl-markdown-content th {
+  word-break: normal;
+  overflow-wrap: normal;
+  padding: 0.65rem 0.8rem;
+}
+
+.sl-markdown-content td {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  padding: 0.65rem 0.8rem;
+  vertical-align: top;
+}
+
+@media (max-width: 640px) {
+  .sl-markdown-content th {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
+/* Above-the-fold Handbook CTA bar */
+.ch-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.25rem 0 1.75rem;
+}
+
+.sl-markdown-content a.ch-btn-primary,
+.sl-markdown-content a.ch-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  padding: 0.625rem 1.15rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  margin: 0;
+}
+
+.sl-markdown-content a.ch-btn-primary {
+  background: var(--ch-action-bg);
+  color: var(--ch-action-text);
+  border: 1px solid var(--ch-action-bg);
+}
+
+.sl-markdown-content a.ch-btn-primary:hover {
+  background: var(--ch-action-hover);
+  color: var(--ch-action-text);
+}
+
+.sl-markdown-content a.ch-btn-secondary {
+  background: transparent;
+  color: var(--ch-heading);
+  border: 1px solid var(--ch-border-interactive);
+}
+
+.sl-markdown-content a.ch-btn-secondary:hover {
+  background: var(--ch-surface-raised);
+  color: var(--ch-heading);
+}
+
+.sl-markdown-content a.ch-home-link {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--sl-color-accent-high);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Symmetrical 2x2 Architecture Flow & At-a-Glance grids */
+.ch-flow-grid,
+.ch-glance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.95rem;
+  margin: 1.15rem 0 1.25rem;
+}
+
+@media (max-width: 640px) {
+  .ch-flow-grid,
+  .ch-glance-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ch-card {
+  margin: 0 !important;
+  padding: 1rem 1.15rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--ch-border-subtle);
+  background: var(--ch-surface-raised);
+}
+
+.ch-step-badge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+  border: 1px solid var(--sl-color-accent);
+}
+
+.ch-card h3 {
+  margin: 0.55rem 0 0.45rem !important;
+  font-size: 1rem !important;
+  color: var(--ch-heading);
+}
+
+.ch-card p {
+  margin: 0 !important;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--ch-muted);
+}
+
+.ch-validation-note {
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--sl-color-accent);
+  border-left: 4px solid var(--sl-color-accent);
+  background: var(--sl-color-accent-low);
+  color: var(--ch-heading);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.ch-validation-note strong {
+  color: var(--sl-color-accent-high);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

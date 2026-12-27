@@ -1,0 +1,27 @@
+---
+import DefaultSearch from '@astrojs/starlight/components/Search.astro';
+---
+
+<DefaultSearch />
+
+<script is:inline>
+  // Fix Starlight Search trigger WCAG 2.1 SC 2.5.3 (label-content-name-mismatch):
+  // Separate adjacent inline <span>/<kbd> tokens with spaces and sync aria-label with visible text.
+  (() => {
+    for (const btn of document.querySelectorAll('site-search button[data-open-modal]')) {
+      const span = btn.querySelector('span');
+      const outerKbd = btn.querySelector(':scope > kbd');
+      const innerKbds = outerKbd ? Array.from(outerKbd.querySelectorAll('kbd')) : [];
+      if (span && outerKbd) {
+        span.after(document.createTextNode(' '));
+      }
+      if (innerKbds.length >= 2) {
+        innerKbds[0].after(document.createTextNode(' '));
+      }
+      const visible = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+      if (visible) {
+        btn.setAttribute('aria-label', visible);
+      }
+    }
+  })();
+</script>
