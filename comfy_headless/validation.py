@@ -26,7 +26,10 @@ Usage:
     )
 """
 
+from __future__ import annotations
+
 import re
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -74,7 +77,6 @@ try:
     PYDANTIC_AVAILABLE = True
 except ImportError:
     PYDANTIC_AVAILABLE = False
-    BaseModel = object
 
 
 # =============================================================================
@@ -473,7 +475,7 @@ if PYDANTIC_AVAILABLE:
             return v
 
         @model_validator(mode="after")
-        def validate_dimensions(self) -> "GenerationRequest":
+        def validate_dimensions(self) -> GenerationRequest:
             """Ensure dimensions are divisible by 8."""
             if self.width % 8 != 0:
                 self.width = round(self.width / 8) * 8
@@ -527,7 +529,7 @@ if PYDANTIC_AVAILABLE:
 # =============================================================================
 
 
-def validated_prompt(func):
+def validated_prompt(func: Callable[..., Any]) -> Callable[..., Any]:
     """
     Decorator that validates the first 'prompt' argument.
 
@@ -539,14 +541,14 @@ def validated_prompt(func):
     import functools
 
     @functools.wraps(func)
-    def wrapper(prompt, *args, **kwargs):
+    def wrapper(prompt: str, *args: Any, **kwargs: Any) -> Any:
         validated = validate_prompt(prompt)
         return func(validated, *args, **kwargs)
 
     return wrapper
 
 
-def validated_dimensions(func):
+def validated_dimensions(func: Callable[..., Any]) -> Callable[..., Any]:
     """
     Decorator that validates width/height keyword arguments.
 
@@ -558,7 +560,7 @@ def validated_dimensions(func):
     import functools
 
     @functools.wraps(func)
-    def wrapper(*args, **kwargs):
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
         if "width" in kwargs and "height" in kwargs:
             width, height = validate_dimensions(kwargs["width"], kwargs["height"])
             kwargs["width"] = width
@@ -588,9 +590,9 @@ def validate_generation_params(
     Returns validated parameters dict.
     Raises ValidationError with all issues if any fail.
     """
-    from .exceptions import ComfyHeadlessExceptionGroup
+    from .exceptions import ComfyHeadlessError, ComfyHeadlessExceptionGroup
 
-    errors = []
+    errors: list[ComfyHeadlessError] = []
 
     # Validate prompt
     try:
@@ -606,7 +608,7 @@ def validate_generation_params(
 
     # Validate steps
     try:
-        steps = validate_in_range(steps, "steps", min_val=1, max_val=150)
+        steps = int(validate_in_range(steps, "steps", min_val=1, max_val=150))
     except InvalidParameterError as e:
         errors.append(e)
 

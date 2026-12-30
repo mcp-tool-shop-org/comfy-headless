@@ -25,14 +25,17 @@ Usage:
     # Logs automatically include trace_id and span_id
 """
 
+from __future__ import annotations
+
 import json
 import logging
 import sys
 import time
+from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from .config import settings
 
@@ -65,7 +68,6 @@ try:
     OTEL_AVAILABLE = True
 except ImportError:
     OTEL_AVAILABLE = False
-    trace = None
 
 
 # =============================================================================
@@ -83,7 +85,7 @@ class StructuredFormatter(logging.Formatter):
 
     def __init__(
         self, fmt: str | None = None, datefmt: str | None = None, json_output: bool = False
-    ):
+    ) -> None:
         super().__init__(fmt, datefmt)
         self.json_output = json_output
 
@@ -189,7 +191,7 @@ class ContextFilter(logging.Filter):
     - trace_id/span_id: From OpenTelemetry when available
     """
 
-    def __init__(self, component: str = "comfy_headless"):
+    def __init__(self, component: str = "comfy_headless") -> None:
         super().__init__()
         self.component = component
         self._request_id: str | None = None
@@ -214,11 +216,11 @@ class ContextFilter(logging.Filter):
 
         return True
 
-    def set_request_id(self, request_id: str):
+    def set_request_id(self, request_id: str) -> None:
         """Set the current request ID for tracing."""
         self._request_id = request_id
 
-    def clear_request_id(self):
+    def clear_request_id(self) -> None:
         """Clear the current request ID."""
         self._request_id = None
 
@@ -230,7 +232,7 @@ class ContextFilter(logging.Filter):
 _otel_initialized = False
 
 
-def _setup_opentelemetry():
+def _setup_opentelemetry() -> None:
     """Initialize OpenTelemetry if enabled and available."""
     global _otel_initialized
 
@@ -275,12 +277,12 @@ def _setup_opentelemetry():
 # LOGGER MANAGEMENT
 # =============================================================================
 
-_loggers: dict = {}
+_loggers: dict[str, logging.Logger] = {}
 _initialized: bool = False
 _context_filter: ContextFilter | None = None
 
 
-def _setup_logging():
+def _setup_logging() -> None:
     """Initialize the logging system."""
     global _initialized, _context_filter
 
@@ -297,7 +299,7 @@ def _setup_logging():
 
     # Create formatter based on configuration
     if config.json_output:
-        formatter = StructuredFormatter(json_output=True)
+        formatter: logging.Formatter = StructuredFormatter(json_output=True)
     elif OTEL_AVAILABLE and config.otel_enabled:
         # Use OTel-aware formatter
         fmt = "%(asctime)s | %(levelname)-8s | %(name)s | %(trace_context)s%(message)s"
@@ -359,7 +361,7 @@ def get_logger(name: str) -> logging.Logger:
     return _loggers[name]
 
 
-def set_log_level(level: str):
+def set_log_level(level: str) -> None:
     """
     Change the log level at runtime.
 
@@ -376,14 +378,14 @@ def set_log_level(level: str):
         logger.setLevel(numeric_level)
 
 
-def set_request_id(request_id: str):
+def set_request_id(request_id: str) -> None:
     """Set the current request ID for log tracing."""
     _setup_logging()
     if _context_filter:
         _context_filter.set_request_id(request_id)
 
 
-def clear_request_id():
+def clear_request_id() -> None:
     """Clear the current request ID."""
     if _context_filter:
         _context_filter.clear_request_id()
@@ -404,18 +406,20 @@ class LogContext:
             # All logs will include request_id=abc123
     """
 
-    def __init__(self, request_id: str):
+    def __init__(self, request_id: str) -> None:
         self.request_id = request_id
         self.previous_id: str | None = None
 
-    def __enter__(self):
+    def __enter__(self) -> LogContext:
         _setup_logging()
         if _context_filter:
             self.previous_id = _context_filter._request_id
             _context_filter.set_request_id(self.request_id)
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(
+        self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: object
+    ) -> Literal[False]:
         if _context_filter:
             if self.previous_id:
                 _context_filter.set_request_id(self.previous_id)
@@ -430,7 +434,7 @@ class LogContext:
 
 
 @contextmanager
-def traced_operation(name: str, attributes: dict[str, Any] | None = None):
+def traced_operation(name: str, attributes: dict[str, Any] | None = None) -> Iterator[None]:
     """
     Context manager for creating an OpenTelemetry span.
 
@@ -454,8 +458,12 @@ def traced_operation(name: str, attributes: dict[str, Any] | None = None):
 
 
 def log_exception(
-    logger: logging.Logger, message: str, exception: Exception, level: int = logging.ERROR, **extra
-):
+    logger: logging.Logger,
+    message: str,
+    exception: Exception,
+    level: int = logging.ERROR,
+    **extra: Any,
+) -> None:
     """
     Log an exception with consistent formatting.
 
@@ -476,8 +484,8 @@ def log_operation(
     operation: str,
     success: bool,
     duration_ms: float | None = None,
-    **extra,
-):
+    **extra: Any,
+) -> None:
     """
     Log an operation result.
 
@@ -503,7 +511,7 @@ def log_operation(
 
 
 @contextmanager
-def log_timing(logger: logging.Logger, operation: str, **extra):
+def log_timing(logger: logging.Logger, operation: str, **extra: Any) -> Iterator[None]:
     """
     Context manager to log operation timing.
 
@@ -528,7 +536,7 @@ def log_timing(logger: logging.Logger, operation: str, **extra):
 # =============================================================================
 
 
-def get_tracer(name: str | None = None):
+def get_tracer(name: str | None = None) -> Any:
     """
     Get an OpenTelemetry tracer for manual span creation.
 

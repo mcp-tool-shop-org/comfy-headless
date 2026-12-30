@@ -29,6 +29,8 @@ Installation commands for each feature:
     pip install comfy-headless[full]        # Everything
 """
 
+from __future__ import annotations
+
 import functools
 import logging
 from collections.abc import Callable
@@ -246,7 +248,7 @@ def require_feature(feature: str) -> Callable[[F], F]:
 class FeatureNotAvailable(ImportError):
     """Raised when trying to use a feature that isn't installed."""
 
-    def __init__(self, feature: str, message: str = ""):
+    def __init__(self, feature: str, message: str = "") -> None:
         self.feature = feature
         self.install_hint = get_install_hint(feature)
         if not message:

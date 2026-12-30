@@ -8,13 +8,15 @@ Launch with: python -m comfy_headless.test_runner_ui
 Or import and use: from comfy_headless.test_runner_ui import TestRunner
 """
 
+from __future__ import annotations
+
 try:
     import gradio as gr
 
     GRADIO_AVAILABLE = True
 except ImportError:
     GRADIO_AVAILABLE = False
-    gr = None
+
 
 import re
 import subprocess
@@ -22,6 +24,7 @@ import sys
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 # =============================================================================
 # CONFIGURATION
@@ -72,7 +75,7 @@ class TestRunnerConfig:
         default_factory=lambda: ["**/test_*.py", "**/__pycache__/**", "**/conftest.py"]
     )
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         self.project_root = Path(self.project_root)
         if not self.package_path:
             # Try to auto-detect package
@@ -101,7 +104,7 @@ DEFAULT_CONFIG = TestRunnerConfig(
 class TestRunner:
     """Universal test runner with Gradio UI."""
 
-    def __init__(self, config: TestRunnerConfig | None = None):
+    def __init__(self, config: TestRunnerConfig | None = None) -> None:
         self.config = config or DEFAULT_CONFIG
         self.project_root = self.config.project_root
         self.tests_dir = self.project_root / self.config.tests_path
@@ -335,7 +338,7 @@ class TestRunner:
         output = "## Coverage Gap Analysis\n\n"
 
         # Parse missing lines
-        gaps = []
+        gaps: list[dict[str, Any]] = []
         for line in stdout.split("\n"):
             match = re.match(r"(\S+\.py)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+([\d.]+%)\s+(.+)", line)
             if match:
@@ -424,12 +427,14 @@ class TestRunner:
 
         return output
 
-    def create_interface(self):
+    def create_interface(self) -> gr.Blocks:
         """Create the Gradio interface."""
 
-        with gr.Blocks(title="Test Runner", theme=gr.themes.Soft()) as app:
+        from .ui_controls import block_options, status
+
+        with gr.Blocks(title="Test Runner", **block_options()) as app:
             gr.Markdown(f"""
-            ## 🧪 Test Runner
+            # Test Runner
 
             *Testing: `{self.config.package_path}` | Target: {self.config.coverage_target}% coverage*
             """)
@@ -444,9 +449,7 @@ class TestRunner:
                             verbose_check = gr.Checkbox(label="Verbose output", value=True)
 
                         with gr.Column(scale=3):
-                            test_output = gr.Textbox(
-                                label="Test Output", lines=25, max_lines=50, show_copy_button=True
-                            )
+                            test_output = gr.Textbox(label="Test Output", lines=25, max_lines=50)
 
                     run_all_btn.click(
                         fn=self.run_all_tests, inputs=[verbose_check], outputs=[test_output]
@@ -465,14 +468,12 @@ class TestRunner:
                             analyze_gaps_btn = gr.Button("Analyze Gaps", variant="secondary")
 
                         with gr.Column(scale=2):
-                            coverage_summary = gr.Markdown(label="Coverage Summary")
+                            coverage_summary = status(label="Coverage Summary")
 
-                    coverage_output = gr.Textbox(
-                        label="Coverage Details", lines=20, max_lines=40, show_copy_button=True
-                    )
+                    coverage_output = gr.Textbox(label="Coverage Details", lines=20, max_lines=40)
 
                     html_link = gr.Textbox(label="HTML Report Location", lines=2)
-                    gaps_output = gr.Markdown(label="Gap Analysis")
+                    gaps_output = status(label="Gap Analysis")
 
                     run_coverage_btn.click(
                         fn=self.run_tests_with_coverage, outputs=[coverage_output, coverage_summary]
@@ -490,12 +491,10 @@ class TestRunner:
                             label="Select Test File",
                             interactive=True,
                         )
-                        refresh_btn = gr.Button("🔄")
+                        refresh_btn = gr.Button("Refresh tests")
                         run_specific_btn = gr.Button("Run Selected", variant="primary")
 
-                    specific_output = gr.Textbox(
-                        label="Test Output", lines=25, max_lines=50, show_copy_button=True
-                    )
+                    specific_output = gr.Textbox(label="Test Output", lines=25, max_lines=50)
 
                     run_specific_btn.click(
                         fn=self.run_specific_test,
@@ -513,7 +512,7 @@ class TestRunner:
                     check_quality_btn = gr.Button(
                         "Check Test Quality", variant="primary", size="lg"
                     )
-                    quality_output = gr.Markdown(label="Quality Report")
+                    quality_output = status(label="Quality Report")
 
                     check_quality_btn.click(fn=self.check_test_quality, outputs=[quality_output])
 
@@ -559,9 +558,10 @@ class TestRunner:
             - Use property-based testing for input validation
             """)
 
-        return app
+        interface: gr.Blocks = app
+        return interface
 
-    def launch(self, **kwargs):
+    def launch(self, **kwargs: Any) -> None:
         """Launch the test runner UI."""
         if not GRADIO_AVAILABLE:
             print("Error: Gradio is not installed.")
@@ -570,12 +570,15 @@ class TestRunner:
             print(f"  python -m pytest {self.config.tests_path} -v")
             sys.exit(1)
 
-        app = self.create_interface()
-        app.launch(
-            server_name=kwargs.get("server_name", self.config.server_host),
+        from .ui_controls import launch_options, serve
+
+        options = launch_options(
+            kwargs.get("server_name", self.config.server_host), kwargs.get("share", False)
+        )
+        serve(
+            self.create_interface(),
             server_port=kwargs.get("server_port", self.config.server_port),
-            share=kwargs.get("share", False),
-            show_error=True,
+            **options,
         )
 
 
@@ -588,47 +591,47 @@ _default_runner = TestRunner(DEFAULT_CONFIG)
 
 
 # Export legacy functions
-def run_command(cmd, cwd=None):
+def run_command(cmd: list[str], cwd: Path | None = None) -> tuple[str, str, int]:
     return _default_runner.run_command(cmd, cwd)
 
 
-def get_test_files():
+def get_test_files() -> list[str]:
     return _default_runner.get_test_files()
 
 
-def parse_pytest_output(output):
+def parse_pytest_output(output: str) -> dict:
     return _default_runner.parse_pytest_output(output)
 
 
-def parse_coverage_output(output):
+def parse_coverage_output(output: str) -> tuple[str, list[dict]]:
     return _default_runner.parse_coverage_output(output)
 
 
-def run_all_tests(verbose=True):
+def run_all_tests(verbose: bool = True) -> str:
     return _default_runner.run_all_tests(verbose)
 
 
-def run_tests_with_coverage():
+def run_tests_with_coverage() -> tuple[str, str]:
     return _default_runner.run_tests_with_coverage()
 
 
-def run_specific_test(test_file, verbose=True):
+def run_specific_test(test_file: str, verbose: bool = True) -> str:
     return _default_runner.run_specific_test(test_file, verbose)
 
 
-def run_failed_only():
+def run_failed_only() -> str:
     return _default_runner.run_failed_only()
 
 
-def get_coverage_html_link():
+def get_coverage_html_link() -> str:
     return _default_runner.generate_html_report()
 
 
-def check_test_quality():
+def check_test_quality() -> str:
     return _default_runner.check_test_quality()
 
 
-def create_interface():
+def create_interface() -> gr.Blocks:
     return _default_runner.create_interface()
 
 
@@ -637,7 +640,7 @@ def create_interface():
 # =============================================================================
 
 
-def main():
+def main() -> None:
     """Launch the test runner UI."""
     runner = TestRunner(DEFAULT_CONFIG)
     runner.launch()

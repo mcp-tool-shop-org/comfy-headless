@@ -20,6 +20,7 @@ Features:
 
 from functools import lru_cache
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from ._version import __version__ as _pkg_version
 
@@ -57,7 +58,7 @@ except ImportError:
 # CONFIGURATION CLASSES (Pydantic v2 Style)
 # =============================================================================
 
-if PYDANTIC_SETTINGS_AVAILABLE:
+if TYPE_CHECKING or PYDANTIC_SETTINGS_AVAILABLE:
 
     class ComfyUIConfig(BaseSettings):
         """ComfyUI connection configuration."""

@@ -29,7 +29,7 @@ import json
 import re
 import time
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Literal
 
 import httpx
 
@@ -146,7 +146,7 @@ class PromptCache:
     - Move-to-end on access for true LRU behavior
     """
 
-    def __init__(self, max_size: int = 500, ttl_seconds: int = 600):
+    def __init__(self, max_size: int = 500, ttl_seconds: int = 600) -> None:
         self.max_size = max_size
         self.ttl_seconds = ttl_seconds
         # Use OrderedDict for O(1) LRU eviction
@@ -176,7 +176,7 @@ class PromptCache:
         logger.debug(f"Analysis cache hit: {key}")
         return analysis
 
-    def set_analysis(self, prompt: str, analysis: PromptAnalysis):
+    def set_analysis(self, prompt: str, analysis: PromptAnalysis) -> None:
         """Cache analysis result."""
         key = self._hash_prompt(prompt)
         self._evict_if_full()
@@ -199,14 +199,14 @@ class PromptCache:
         logger.debug(f"Enhancement cache hit: {key}")
         return enhanced
 
-    def set_enhancement(self, prompt: str, style: str, enhanced: EnhancedPrompt):
+    def set_enhancement(self, prompt: str, style: str, enhanced: EnhancedPrompt) -> None:
         """Cache enhancement result."""
         key = self._hash_prompt(prompt, style)
         self._evict_if_full()
         self._enhancement_cache[key] = (enhanced, time.time())
         self._enhancement_cache.move_to_end(key)
 
-    def _evict_if_full(self):
+    def _evict_if_full(self) -> None:
         """Evict oldest (LRU) entries if cache is full. O(1) operation."""
         total = len(self._analysis_cache) + len(self._enhancement_cache)
         while total >= self.max_size:
@@ -219,7 +219,7 @@ class PromptCache:
                     self._enhancement_cache.popitem(last=False)  # O(1) pop oldest
             total = len(self._analysis_cache) + len(self._enhancement_cache)
 
-    def clear(self):
+    def clear(self) -> None:
         """Clear all caches."""
         self._analysis_cache.clear()
         self._enhancement_cache.clear()
@@ -285,7 +285,7 @@ class PromptABTester:
         result = tester.get_variant(prompt)  # Returns "A" or "B"
     """
 
-    def __init__(self, traffic_split: dict[str, float] = None):
+    def __init__(self, traffic_split: dict[str, float] | None = None) -> None:
         """
         Initialize A/B tester.
 
@@ -296,7 +296,7 @@ class PromptABTester:
         self._variants: dict[str, Any] = {}
         self._results: list[dict[str, Any]] = []
 
-    def register_variant(self, name: str, enhancer: Any):
+    def register_variant(self, name: str, enhancer: Any) -> None:
         """Register an enhancement variant."""
         self._variants[name] = enhancer
 
@@ -319,8 +319,8 @@ class PromptABTester:
         return list(self.traffic_split.keys())[0]
 
     def record_result(
-        self, prompt: str, variant: str, success: bool, metrics: dict[str, Any] = None
-    ):
+        self, prompt: str, variant: str, success: bool, metrics: dict[str, Any] | None = None
+    ) -> None:
         """Record A/B test result for analysis."""
         self._results.append(
             {
@@ -1269,7 +1269,7 @@ class PromptIntelligence:
         use_cache: bool = True,
         use_few_shot: bool = False,  # v2.5: Default to False for concise output
         verbose: bool = False,  # v2.5: New flag for verbose AI responses
-    ):
+    ) -> None:
         self.ollama_url = ollama_url or settings.ollama.url
         self.model = model or settings.ollama.model
         self._client: httpx.Client | None = None
@@ -1299,7 +1299,7 @@ class PromptIntelligence:
         return self._client
 
     def _ollama_request_with_retry(
-        self, endpoint: str, json_data: dict, timeout: float = None, max_retries: int = 3
+        self, endpoint: str, json_data: dict, timeout: float | None = None, max_retries: int = 3
     ) -> dict | None:
         """
         Make an Ollama API request with retry logic.
@@ -1326,28 +1326,32 @@ class PromptIntelligence:
             backoff_max=10.0,
             exceptions=(httpx.ConnectError, httpx.ReadTimeout, httpx.ConnectTimeout),
         )
-        def _do_request():
+        def _do_request() -> dict:
             client = self._get_client()
             response = client.post(url, json=json_data, timeout=timeout)
             response.raise_for_status()
-            return response.json()
+            payload: dict = response.json()
+            return payload
 
         try:
-            return _do_request()
+            response_data: dict = _do_request()
+            return response_data
         except Exception as e:
             logger.warning(f"Ollama request failed after {max_retries} retries: {e}")
             return None
 
-    def close(self):
+    def close(self) -> None:
         """Close the HTTP client."""
         if self._client and not self._client.is_closed:
             self._client.close()
             self._client = None
 
-    def __enter__(self):
+    def __enter__(self) -> PromptIntelligence:
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(
+        self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: object
+    ) -> Literal[False]:
         self.close()
         return False
 
@@ -1386,7 +1390,7 @@ class PromptIntelligence:
             if score > 0:
                 intent_scores[intent] = score
 
-        intent = max(intent_scores, key=intent_scores.get) if intent_scores else "general"
+        intent = max(intent_scores, key=intent_scores.__getitem__) if intent_scores else "general"
 
         # Detect styles
         style_scores = {}
@@ -1409,7 +1413,7 @@ class PromptIntelligence:
             if score > 0:
                 mood_scores[mood] = score
 
-        mood = max(mood_scores, key=mood_scores.get) if mood_scores else "neutral"
+        mood = max(mood_scores, key=mood_scores.__getitem__) if mood_scores else "neutral"
 
         # Extract subjects
         subjects = self._extract_subjects(prompt)
@@ -1733,7 +1737,7 @@ class PromptIntelligence:
         self,
         prompt: str,
         enhancement_style: str = "balanced",
-        use_few_shot: bool = None,
+        use_few_shot: bool | None = None,
         use_chain_of_thought: bool = False,
     ) -> tuple[str, str, str]:
         """
@@ -1876,7 +1880,7 @@ Output ONLY the enhanced prompt, nothing else. Keep under 300 total characters."
         )
 
         if response_data:
-            result = response_data.get("response", "").strip()
+            result: str = response_data.get("response", "").strip()
             logger.debug("AI analysis complete")
             return result
 

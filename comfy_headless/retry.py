@@ -34,7 +34,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
-from typing import TypeVar
+from typing import Any, Literal, TypeVar
 
 from .config import settings
 from .exceptions import CircuitOpenError, RetryExhaustedError
@@ -78,7 +78,6 @@ try:
     TENACITY_AVAILABLE = True
 except ImportError:
     TENACITY_AVAILABLE = False
-    tenacity = None
 
 
 # =============================================================================
@@ -138,6 +137,7 @@ def retry_with_backoff(
         # Use tenacity for production-grade retry
         def decorator(func: Callable[..., T]) -> Callable[..., T]:
             # Choose wait strategy based on jitter setting
+            wait_strategy: wait_exponential | wait_exponential_jitter
             if _jitter:
                 wait_strategy = wait_exponential_jitter(
                     multiplier=_backoff_base,
@@ -150,17 +150,26 @@ def retry_with_backoff(
                     max=_backoff_max,
                 )
 
+            log_retry = before_sleep_log(logger, log_level=20)
+
+            def before_retry(state: tenacity.RetryCallState) -> None:
+                log_retry(state)
+                if on_retry and state.outcome:
+                    error = state.outcome.exception()
+                    if isinstance(error, Exception):
+                        on_retry(state.attempt_number, error)
+
             # Build retry decorator
             retry_decorator = retry(
                 stop=stop_after_attempt(_max_attempts),
                 wait=wait_strategy,
                 retry=retry_if_exception_type(exceptions),
-                before_sleep=before_sleep_log(logger, log_level=20),  # INFO
+                before_sleep=before_retry,
                 reraise=False,
             )
 
             @functools.wraps(func)
-            def wrapper(*args, **kwargs) -> T:
+            def wrapper(*args: Any, **kwargs: Any) -> T:
                 try:
                     return retry_decorator(func)(*args, **kwargs)
                 except tenacity.RetryError as e:
@@ -178,7 +187,7 @@ def retry_with_backoff(
         # Fallback: Custom implementation with jitter
         def decorator(func: Callable[..., T]) -> Callable[..., T]:
             @functools.wraps(func)
-            def wrapper(*args, **kwargs) -> T:
+            def wrapper(*args: Any, **kwargs: Any) -> T:
                 last_exception: Exception | None = None
 
                 for attempt in range(1, _max_attempts + 1):
@@ -313,7 +322,8 @@ def retry_async(
 
     if TENACITY_AVAILABLE:
 
-        def decorator(func):
+        def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
+            wait_strategy: wait_exponential | wait_exponential_jitter
             if _jitter:
                 wait_strategy = wait_exponential_jitter(
                     multiplier=_backoff_base,
@@ -335,9 +345,9 @@ def retry_async(
         return decorator
     else:
         # Fallback async implementation
-        def decorator(func):
+        def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
             @functools.wraps(func)
-            async def wrapper(*args, **kwargs):
+            async def wrapper(*args: Any, **kwargs: Any) -> Any:
                 last_exception = None
                 for attempt in range(1, _max_attempts + 1):
                     try:
@@ -428,7 +438,7 @@ class CircuitBreaker:
     def is_open(self) -> bool:
         return self.state == CircuitState.OPEN
 
-    def _maybe_transition_to_half_open(self):
+    def _maybe_transition_to_half_open(self) -> None:
         """Check if we should transition from OPEN to HALF_OPEN."""
         if self._state == CircuitState.OPEN and self._last_failure_time:
             elapsed = (datetime.now() - self._last_failure_time).total_seconds()
@@ -448,7 +458,7 @@ class CircuitBreaker:
             # OPEN state returns False, CLOSED and HALF_OPEN return True
             return self._state != CircuitState.OPEN
 
-    def record_success(self):
+    def record_success(self) -> None:
         """Record a successful request."""
         with self._lock:
             if self._state == CircuitState.HALF_OPEN:
@@ -466,7 +476,7 @@ class CircuitBreaker:
                 if self._failure_count > 0:
                     self._failure_count -= 1
 
-    def record_failure(self):
+    def record_failure(self) -> None:
         """Record a failed request."""
         with self._lock:
             self._failure_count += 1
@@ -492,7 +502,7 @@ class CircuitBreaker:
                     )
                     self._state = CircuitState.OPEN
 
-    def reset(self):
+    def reset(self) -> None:
         """Reset the circuit breaker to closed state."""
         with self._lock:
             self._state = CircuitState.CLOSED
@@ -503,7 +513,7 @@ class CircuitBreaker:
                 f"Circuit {self.name}: manually reset to CLOSED", extra={"circuit": self.name}
             )
 
-    def __enter__(self):
+    def __enter__(self) -> CircuitBreaker:
         """Context manager entry - check if request allowed."""
         if not self.allow_request():
             raise CircuitOpenError(
@@ -511,7 +521,9 @@ class CircuitBreaker:
             )
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(
+        self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: object
+    ) -> Literal[False]:
         """Context manager exit - record success/failure."""
         if exc_type is None:
             self.record_success()
@@ -519,11 +531,13 @@ class CircuitBreaker:
             self.record_failure()
         return False
 
-    async def __aenter__(self):
+    async def __aenter__(self) -> CircuitBreaker:
         """Async context manager entry."""
         return self.__enter__()
 
-    async def __aexit__(self, exc_type, exc_val, exc_tb):
+    async def __aexit__(
+        self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: object
+    ) -> Literal[False]:
         """Async context manager exit."""
         return self.__exit__(exc_type, exc_val, exc_tb)
 
@@ -540,7 +554,7 @@ class CircuitBreakerRegistry:
     Provides centralized access to circuit breakers by service name.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._breakers: dict[str, CircuitBreaker] = {}
         self._lock = threading.Lock()
 
@@ -551,13 +565,13 @@ class CircuitBreakerRegistry:
                 self._breakers[name] = CircuitBreaker(name=name)
             return self._breakers[name]
 
-    def reset(self, name: str):
+    def reset(self, name: str) -> None:
         """Reset a specific circuit breaker."""
         with self._lock:
             if name in self._breakers:
                 self._breakers[name].reset()
 
-    def reset_all(self):
+    def reset_all(self) -> None:
         """Reset all circuit breakers."""
         with self._lock:
             for breaker in self._breakers.values():
@@ -614,11 +628,11 @@ class RateLimiter:
     _last_update: float = field(init=False)
     _lock: threading.Lock = field(default_factory=threading.Lock, init=False)
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         self._tokens = float(self.rate)
         self._last_update = time.monotonic()
 
-    def _refill(self):
+    def _refill(self) -> None:
         """Refill tokens based on time elapsed."""
         now = time.monotonic()
         elapsed = now - self._last_update
@@ -648,11 +662,13 @@ class RateLimiter:
             if not blocking:
                 return False
 
-            if timeout is not None and time.monotonic() - start >= timeout:
-                return False
-
-            # Wait a bit before retrying
-            time.sleep(self.per_seconds / self.rate)
+            delay = self.per_seconds / self.rate
+            if timeout is not None:
+                remaining = timeout - (time.monotonic() - start)
+                if remaining <= 0:
+                    return False
+                delay = min(delay, remaining)
+            time.sleep(delay)
 
 
 # =============================================================================
@@ -670,7 +686,7 @@ class OperationTimeoutError(Exception):
     pass
 
 
-def with_timeout(timeout: float):
+def with_timeout(timeout: float) -> Callable[..., Any]:
     """
     Decorator to add timeout to a function.
 
@@ -688,8 +704,9 @@ def with_timeout(timeout: float):
 
     def decorator(func: Callable[..., T]) -> Callable[..., T]:
         @functools.wraps(func)
-        def wrapper(*args, **kwargs) -> T:
-            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
+        def wrapper(*args: Any, **kwargs: Any) -> T:
+            executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+            try:
                 future = executor.submit(func, *args, **kwargs)
                 try:
                     return future.result(timeout=timeout)
@@ -697,13 +714,16 @@ def with_timeout(timeout: float):
                     raise OperationTimeoutError(
                         f"Operation {func.__name__} timed out after {timeout}s"
                     ) from e
+            finally:
+                # The caller's deadline must not wait for running I/O to finish.
+                executor.shutdown(wait=False, cancel_futures=True)
 
         return wrapper
 
     return decorator
 
 
-def async_timeout(timeout: float):
+def async_timeout(timeout: float) -> Callable[..., Any]:
     """
     Async-compatible timeout decorator.
 
@@ -713,9 +733,9 @@ def async_timeout(timeout: float):
             ...
     """
 
-    def decorator(func):
+    def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         @functools.wraps(func)
-        async def wrapper(*args, **kwargs):
+        async def wrapper(*args: Any, **kwargs: Any) -> Any:
             try:
                 return await asyncio.wait_for(func(*args, **kwargs), timeout=timeout)
             except asyncio.TimeoutError as e:

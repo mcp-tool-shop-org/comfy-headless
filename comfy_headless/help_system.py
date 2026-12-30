@@ -28,6 +28,8 @@ Usage:
     print(get_help_for_error("COMFYUI_OFFLINE"))
 """
 
+from __future__ import annotations
+
 import os
 from dataclasses import dataclass, field
 from enum import Enum
@@ -166,7 +168,7 @@ class HelpRegistry:
     Provides registration, lookup, and search functionality.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._topics: dict[str, HelpTopic] = {}
         self._by_category: dict[str, list[str]] = {}
 
@@ -1169,7 +1171,9 @@ def get_help(topic: str, level: HelpLevel | None = None) -> str:
     matches = _registry.search(topic, level)
     if matches:
         if len(matches) == 1:
-            return _registry.get(matches[0]).format(level)
+            match = _registry.get(matches[0])
+            if match is not None:
+                return match.format(level)
         return f"Multiple matches for '{topic}':\n" + "\n".join(f"  - {m}" for m in matches)
 
     # Not found
@@ -1241,7 +1245,7 @@ def get_command_help(command: str) -> str:
     return commands.get(command.lower(), f"Unknown command: {command}")
 
 
-def get_api_reference(module: str = None) -> str:
+def get_api_reference(module: str | None = None) -> str:
     """
     Get API reference for a module.
 

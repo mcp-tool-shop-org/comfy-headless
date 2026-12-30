@@ -1,0 +1,10 @@
+{
+  "comfy_headless/client.py/generate_image": 18,
+  "comfy_headless/client.py/generate_video": 27,
+  "comfy_headless/client.py/wait_for_completion": 21,
+  "comfy_headless/intelligence.py/analyze_keywords": 17,
+  "comfy_headless/retry.py/retry_with_backoff": 16,
+  "comfy_headless/ui.py/create_ui": 141,
+  "comfy_headless/video.py/get_recommended_preset": 22,
+  "comfy_headless/workflows.py/compile": 19
+}

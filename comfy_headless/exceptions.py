@@ -29,8 +29,11 @@ Usage:
             print(f"Try: {suggestion}")
 """
 
+from __future__ import annotations
+
 import os
 import sys
+from collections.abc import Callable, Sequence
 from enum import Enum
 from typing import Any
 
@@ -127,7 +130,7 @@ def _get_verbosity() -> VerbosityLevel:
         return VerbosityLevel.CASUAL
 
 
-def set_verbosity(level: VerbosityLevel):
+def set_verbosity(level: VerbosityLevel) -> None:
     """Set the global verbosity level."""
     global _current_verbosity
     _current_verbosity = level
@@ -181,11 +184,11 @@ class ComfyHeadlessError(Exception):
         eli5_message: str | None = None,
         code: str | None = None,
         details: dict[str, Any] | None = None,
-        cause: Exception | None = None,
+        cause: BaseException | None = None,
         suggestions: list[str] | None = None,
         level: ErrorLevel = ErrorLevel.ERROR,
         request_id: str | None = None,
-    ):
+    ) -> None:
         super().__init__(message)
         self.message = message
         self._user_message = user_message
@@ -255,12 +258,12 @@ class ComfyHeadlessError(Exception):
         else:  # DEVELOPER
             return self.developer_message
 
-    def add_context(self, key: str, value: Any) -> "ComfyHeadlessError":
+    def add_context(self, key: str, value: Any) -> ComfyHeadlessError:
         """Add context information (chainable)."""
         self.details[key] = value
         return self
 
-    def add_suggestion(self, suggestion: str) -> "ComfyHeadlessError":
+    def add_suggestion(self, suggestion: str) -> ComfyHeadlessError:
         """Add a recovery suggestion (chainable)."""
         if self._suggestions is None:
             self._suggestions = []
@@ -325,8 +328,8 @@ class ComfyUIConnectionError(ConnectionError):
     ]
 
     def __init__(
-        self, message: str = "Failed to connect to ComfyUI", url: str | None = None, **kwargs
-    ):
+        self, message: str = "Failed to connect to ComfyUI", url: str | None = None, **kwargs: Any
+    ) -> None:
         details = kwargs.pop("details", {})
         if url:
             details["url"] = url
@@ -343,7 +346,9 @@ class ComfyUIOfflineError(ConnectionError):
         "Wait a few seconds and try again",
     ]
 
-    def __init__(self, message: str = "ComfyUI is offline", url: str | None = None, **kwargs):
+    def __init__(
+        self, message: str = "ComfyUI is offline", url: str | None = None, **kwargs: Any
+    ) -> None:
         details = kwargs.pop("details", {})
         if url:
             details["url"] = url
@@ -361,8 +366,8 @@ class OllamaConnectionError(ConnectionError):
     ]
 
     def __init__(
-        self, message: str = "Failed to connect to Ollama", url: str | None = None, **kwargs
-    ):
+        self, message: str = "Failed to connect to Ollama", url: str | None = None, **kwargs: Any
+    ) -> None:
         details = kwargs.pop("details", {})
         if url:
             details["url"] = url
@@ -375,7 +380,7 @@ class OllamaOfflineError(ConnectionError):
     _default_user_message = "Ollama AI is not available"
     _default_eli5_message = "The AI helper is turned off"
 
-    def __init__(self, message: str = "Ollama is offline", **kwargs):
+    def __init__(self, message: str = "Ollama is offline", **kwargs: Any) -> None:
         super().__init__(message, code="OLLAMA_OFFLINE", **kwargs)
 
 
@@ -402,8 +407,8 @@ class QueueError(GenerationError):
     ]
 
     def __init__(
-        self, message: str = "Failed to queue prompt", prompt_id: str | None = None, **kwargs
-    ):
+        self, message: str = "Failed to queue prompt", prompt_id: str | None = None, **kwargs: Any
+    ) -> None:
         details = kwargs.pop("details", {})
         if prompt_id:
             details["prompt_id"] = prompt_id
@@ -426,8 +431,8 @@ class GenerationTimeoutError(GenerationError):
         message: str = "Generation timed out",
         timeout: float | None = None,
         prompt_id: str | None = None,
-        **kwargs,
-    ):
+        **kwargs: Any,
+    ) -> None:
         details = kwargs.pop("details", {})
         if timeout:
             details["timeout_seconds"] = timeout
@@ -451,8 +456,8 @@ class GenerationFailedError(GenerationError):
         message: str = "Generation failed",
         comfy_error: str | None = None,
         prompt_id: str | None = None,
-        **kwargs,
-    ):
+        **kwargs: Any,
+    ) -> None:
         details = kwargs.pop("details", {})
         if comfy_error:
             details["comfy_error"] = comfy_error
@@ -471,8 +476,8 @@ class NoOutputError(GenerationError):
         self,
         message: str = "Generation produced no output",
         prompt_id: str | None = None,
-        **kwargs,
-    ):
+        **kwargs: Any,
+    ) -> None:
         details = kwargs.pop("details", {})
         if prompt_id:
             details["prompt_id"] = prompt_id
@@ -502,8 +507,8 @@ class UploadError(ComfyHeadlessError):
         subfolder: str | None = None,
         endpoint: str | None = None,
         status_code: int | None = None,
-        **kwargs,
-    ):
+        **kwargs: Any,
+    ) -> None:
         details = kwargs.pop("details", {})
         if filename:
             details["filename"] = filename
@@ -539,8 +544,8 @@ class WorkflowCompilationError(WorkflowError):
         message: str = "Failed to compile workflow",
         template_id: str | None = None,
         errors: list | None = None,
-        **kwargs,
-    ):
+        **kwargs: Any,
+    ) -> None:
         details = kwargs.pop("details", {})
         if template_id:
             details["template_id"] = template_id
@@ -556,8 +561,8 @@ class WorkflowValidationError(WorkflowError):
     _default_eli5_message = "Some of the image settings aren't quite right"
 
     def __init__(
-        self, message: str = "Workflow validation failed", errors: list | None = None, **kwargs
-    ):
+        self, message: str = "Workflow validation failed", errors: list | None = None, **kwargs: Any
+    ) -> None:
         details = kwargs.pop("details", {})
         if errors:
             details["validation_errors"] = errors
@@ -570,7 +575,7 @@ class TemplateNotFoundError(WorkflowError):
     _default_user_message = "Template not found"
     _default_eli5_message = "Can't find that image recipe"
 
-    def __init__(self, template_id: str, message: str | None = None, **kwargs):
+    def __init__(self, template_id: str, message: str | None = None, **kwargs: Any) -> None:
         msg = message or f"Template not found: {template_id}"
         details = kwargs.pop("details", {})
         details["template_id"] = template_id
@@ -593,8 +598,8 @@ class MissingNodePackError(WorkflowError):
         self,
         missing: dict[str, Any] | None = None,
         message: str | None = None,
-        **kwargs,
-    ):
+        **kwargs: Any,
+    ) -> None:
         """
         Args:
             missing: ``{class_type: pack_info_or_None}``. ``pack_info`` may be
@@ -609,7 +614,7 @@ class MissingNodePackError(WorkflowError):
         details["missing_nodes"] = sorted(missing)
         details["packs"] = sorted(
             {
-                (pack.get("id") if isinstance(pack, dict) else pack)
+                str(pack.get("id") if isinstance(pack, dict) else pack)
                 for pack in missing.values()
                 if pack
             }
@@ -678,7 +683,7 @@ class MissingParameterError(WorkflowError):
     _default_user_message = "Missing required setting"
     _default_eli5_message = "You forgot to fill in something important"
 
-    def __init__(self, parameter: str, message: str | None = None, **kwargs):
+    def __init__(self, parameter: str, message: str | None = None, **kwargs: Any) -> None:
         msg = message or f"Missing required parameter: {parameter}"
         details = kwargs.pop("details", {})
         details["parameter"] = parameter
@@ -707,7 +712,7 @@ class InvalidPromptError(ValidationError):
         "Example: 'a sunset over mountains'",
     ]
 
-    def __init__(self, message: str = "Invalid or empty prompt", **kwargs):
+    def __init__(self, message: str = "Invalid or empty prompt", **kwargs: Any) -> None:
         super().__init__(message, code="INVALID_PROMPT", **kwargs)
 
 
@@ -720,8 +725,8 @@ class InvalidParameterError(ValidationError):
         value: Any,
         reason: str | None = None,
         allowed_values: list | None = None,
-        **kwargs,
-    ):
+        **kwargs: Any,
+    ) -> None:
         msg = f"Invalid value for '{parameter}': {value}"
         if reason:
             msg += f" ({reason})"
@@ -759,7 +764,7 @@ class GraphAddressError(ValidationError):
     _default_user_message = "Invalid workflow field address"
     _default_eli5_message = "That setting doesn't exist where the workflow tried to put it"
 
-    def __init__(self, message: str, **kwargs):
+    def __init__(self, message: str, **kwargs: Any) -> None:
         kwargs.setdefault("code", "GRAPH_ADDRESS")
         super().__init__(message, **kwargs)
 
@@ -774,7 +779,7 @@ class DimensionError(ValidationError):
         "Try standard sizes: 512x512, 1024x1024",
     ]
 
-    def __init__(self, width: int, height: int, reason: str | None = None, **kwargs):
+    def __init__(self, width: int, height: int, reason: str | None = None, **kwargs: Any) -> None:
         msg = f"Invalid dimensions: {width}x{height}"
         if reason:
             msg += f" ({reason})"
@@ -792,7 +797,7 @@ class SecurityError(ValidationError):
     _default_user_message = "Security check failed"
     _default_eli5_message = "That's not allowed for safety reasons"
 
-    def __init__(self, message: str = "Security validation failed", **kwargs):
+    def __init__(self, message: str = "Security validation failed", **kwargs: Any) -> None:
         super().__init__(message, code="SECURITY_ERROR", level=ErrorLevel.WARNING, **kwargs)
 
 
@@ -818,7 +823,7 @@ class ModelNotFoundError(ResourceError):
         "Download the model from HuggingFace or CivitAI",
     ]
 
-    def __init__(self, model_name: str, model_type: str = "checkpoint", **kwargs):
+    def __init__(self, model_name: str, model_type: str = "checkpoint", **kwargs: Any) -> None:
         msg = f"{model_type.capitalize()} not found: {model_name}"
         details = kwargs.pop("details", {})
         details["model_name"] = model_name
@@ -837,7 +842,9 @@ class InsufficientVRAMError(ResourceError):
         "Close other GPU-intensive applications",
     ]
 
-    def __init__(self, required_gb: float, available_gb: float | None = None, **kwargs):
+    def __init__(
+        self, required_gb: float, available_gb: float | None = None, **kwargs: Any
+    ) -> None:
         msg = f"Insufficient VRAM: requires {required_gb:.1f}GB"
         if available_gb is not None:
             msg += f", available {available_gb:.1f}GB"
@@ -854,7 +861,7 @@ class FileNotFoundResourceError(ResourceError):
     _default_user_message = "File not found"
     _default_eli5_message = "Can't find that file"
 
-    def __init__(self, filepath: str, **kwargs):
+    def __init__(self, filepath: str, **kwargs: Any) -> None:
         msg = f"File not found: {filepath}"
         details = kwargs.pop("details", {})
         details["filepath"] = filepath
@@ -891,9 +898,9 @@ class RetryExhaustedError(ResilienceError):
         self,
         message: str = "All retry attempts exhausted",
         attempts: int | None = None,
-        last_error: Exception | None = None,
-        **kwargs,
-    ):
+        last_error: BaseException | None = None,
+        **kwargs: Any,
+    ) -> None:
         details = kwargs.pop("details", {})
         if attempts:
             details["attempts"] = attempts
@@ -912,7 +919,7 @@ class CircuitOpenError(ResilienceError):
         "The service may be overloaded or down",
     ]
 
-    def __init__(self, service: str, message: str | None = None, **kwargs):
+    def __init__(self, service: str, message: str | None = None, **kwargs: Any) -> None:
         msg = message or f"Circuit breaker open for {service}"
         details = kwargs.pop("details", {})
         details["service"] = service
@@ -923,7 +930,7 @@ class CircuitOpenError(ResilienceError):
 # EXCEPTION GROUPS (PEP 654 - Python 3.11+)
 # =============================================================================
 
-if EXCEPTION_GROUPS_AVAILABLE:
+if sys.version_info >= (3, 11):
 
     class ComfyHeadlessExceptionGroup(ExceptionGroup):  # noqa: F821
         """
@@ -940,7 +947,7 @@ if EXCEPTION_GROUPS_AVAILABLE:
                 raise ComfyHeadlessExceptionGroup("Validation failed", errors)
         """
 
-        def __new__(cls, message: str, exceptions: list[ComfyHeadlessError]):
+        def __new__(cls, message: str, exceptions: Sequence[ComfyHeadlessError]) -> Any:
             return super().__new__(cls, message, exceptions)
 
         @property
@@ -964,7 +971,7 @@ else:
     class ComfyHeadlessExceptionGroup(ComfyHeadlessError):
         """Fallback exception group for Python < 3.11."""
 
-        def __init__(self, message: str, exceptions: list[ComfyHeadlessError]):
+        def __init__(self, message: str, exceptions: Sequence[ComfyHeadlessError]) -> None:
             self.exceptions = exceptions
             details = {"exception_count": len(exceptions)}
             super().__init__(message, code="EXCEPTION_GROUP", details=details)
@@ -1004,7 +1011,7 @@ class Result:
             print(result.error.user_message)
     """
 
-    def __init__(self, value: Any = None, error: ComfyHeadlessError | None = None):
+    def __init__(self, value: Any = None, error: ComfyHeadlessError | None = None) -> None:
         self._value = value
         self._error = error
 
@@ -1034,19 +1041,19 @@ class Result:
         """Get the value or a default if this is an error."""
         return self._value if self.ok else default
 
-    def map(self, fn):
+    def map(self, fn: Callable[..., Any]) -> Result:
         """Apply a function to the value if successful."""
         if self.ok:
             return Result(value=fn(self._value))
         return self
 
-    def flat_map(self, fn):
+    def flat_map(self, fn: Callable[[Any], Result]) -> Result:
         """Apply a function that returns a Result if successful."""
         if self.ok:
             return fn(self._value)
         return self
 
-    def on_error(self, fn) -> "Result":
+    def on_error(self, fn: Callable[..., Any]) -> Result:
         """Call function with error if failed (chainable)."""
         if self.failed:
             fn(self._error)
@@ -1054,22 +1061,22 @@ class Result:
 
     def to_dict(self, include_internal: bool = False) -> dict[str, Any]:
         """Convert to dictionary."""
-        if self.ok:
+        if self._error is None:
             return {"success": True, "value": self._value}
         return {"success": False, **self._error.to_dict(include_internal)}
 
     @classmethod
-    def success(cls, value: Any) -> "Result":
+    def success(cls, value: Any) -> Result:
         """Create a successful result."""
         return cls(value=value)
 
     @classmethod
-    def failure(cls, error: ComfyHeadlessError) -> "Result":
+    def failure(cls, error: ComfyHeadlessError) -> Result:
         """Create a failed result."""
         return cls(error=error)
 
     @classmethod
-    def from_exception(cls, fn, *args, **kwargs) -> "Result":
+    def from_exception(cls, fn: Callable[..., Any], *args: Any, **kwargs: Any) -> Result:
         """
         Execute a function and wrap exceptions in Result.
 

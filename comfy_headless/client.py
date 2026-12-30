@@ -17,13 +17,15 @@ Usage:
         result = client.generate_image("a beautiful sunset")
 """
 
+from __future__ import annotations
+
 import json
 import mimetypes
 import time
 import uuid
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import requests
 from requests.adapters import HTTPAdapter
@@ -43,7 +45,7 @@ from .logging_config import LogContext, get_logger
 from .retry import RateLimiter, get_circuit_breaker
 
 
-def _safe_json_parse(response: "requests.Response", context: str = "") -> dict:
+def _safe_json_parse(response: requests.Response, context: str = "") -> dict:
     """
     Safely parse JSON from a response with proper error handling.
 
@@ -58,7 +60,8 @@ def _safe_json_parse(response: "requests.Response", context: str = "") -> dict:
         ComfyUIConnectionError: If JSON parsing fails
     """
     try:
-        return response.json()
+        payload: dict = response.json()
+        return payload
     except json.JSONDecodeError as e:
         logger.error(
             f"Invalid JSON response{f' ({context})' if context else ''}",
@@ -125,7 +128,7 @@ def _extract_workflow_seed(workflow: dict, default: int = -1) -> int:
     for node in workflow.values():
         if not isinstance(node, dict):
             continue
-        seed_input = _SEED_INPUTS.get(node.get("class_type"))
+        seed_input = _SEED_INPUTS.get(node.get("class_type", ""))
         if seed_input is None:
             continue
         found = _safe_get_nested(node, "inputs", seed_input, default=None)
@@ -210,7 +213,7 @@ def _normalize_upload_subfolder(subfolder: str | None) -> str:
 
 
 def _resolve_upload_payload(
-    path_or_bytes: "str | Path | bytes | bytearray | memoryview",
+    path_or_bytes: str | Path | bytes | bytearray | memoryview,
     filename: str | None,
 ) -> tuple[bytes, str]:
     """
@@ -253,7 +256,7 @@ def _resolve_upload_payload(
     )
 
 
-def _normalize_original_ref(original_ref: "dict | str") -> str:
+def _normalize_original_ref(original_ref: dict | str) -> str:
     """
     Serialize the ``original_ref`` field for /upload/mask.
 
@@ -296,7 +299,7 @@ def _normalize_original_ref(original_ref: "dict | str") -> str:
 _video_builder = None
 
 
-def _get_video_builder():
+def _get_video_builder() -> Any:
     """Lazy import of VideoWorkflowBuilder."""
     global _video_builder
     if _video_builder is None:
@@ -325,7 +328,7 @@ class ComfyClient:
         base_url: str | None = None,
         rate_limit: int | None = None,
         rate_limit_per_seconds: float = 1.0,
-    ):
+    ) -> None:
         """
         Initialize the ComfyUI client.
 
@@ -380,17 +383,19 @@ class ComfyClient:
 
         return session
 
-    def close(self):
+    def close(self) -> None:
         """Close the HTTP session."""
         if self._session:
             self._session.close()
             self._session = None
             logger.debug("HTTP session closed")
 
-    def __enter__(self):
+    def __enter__(self) -> ComfyClient:
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(
+        self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: object
+    ) -> Literal[False]:
         self.close()
         return False
 
@@ -399,7 +404,7 @@ class ComfyClient:
     # =========================================================================
 
     def _request(
-        self, method: str, endpoint: str, timeout: float | None = None, **kwargs
+        self, method: str, endpoint: str, timeout: float | None = None, **kwargs: Any
     ) -> requests.Response:
         """
         Make an HTTP request with circuit breaker and rate limiter protection.
@@ -430,6 +435,7 @@ class ComfyClient:
 
         try:
             with self._circuit:
+                kwargs.setdefault("allow_redirects", False)
                 response = self.session.request(method, url, timeout=timeout, **kwargs)
                 return response
 
@@ -449,11 +455,11 @@ class ComfyClient:
             logger.error(f"Request failed: {endpoint}", extra={"error": str(e)})
             raise ComfyUIConnectionError(message=f"Request failed: {e}", url=url, cause=e) from e
 
-    def _get(self, endpoint: str, **kwargs) -> requests.Response:
+    def _get(self, endpoint: str, **kwargs: Any) -> requests.Response:
         """Make a GET request."""
         return self._request("GET", endpoint, **kwargs)
 
-    def _post(self, endpoint: str, **kwargs) -> requests.Response:
+    def _post(self, endpoint: str, **kwargs: Any) -> requests.Response:
         """Make a POST request."""
         return self._request("POST", endpoint, **kwargs)
 
@@ -476,6 +482,7 @@ class ComfyClient:
             # Use tuple timeout: (connect_timeout, read_timeout) for faster failure
             response = requests.get(
                 f"{self.base_url}/system_stats",
+                allow_redirects=False,
                 timeout=(1.0, 1.0),  # Fast fail - 1 second connect, 1 second read
             )
             return response.status_code == 200
@@ -520,7 +527,7 @@ class ComfyClient:
                     if vram_bytes > 0:
                         vram_gb = vram_bytes / (1024**3)
                         logger.debug(f"Detected VRAM: {vram_gb:.1f}GB")
-                        return vram_gb
+                        return float(vram_gb)
         except Exception as e:
             logger.debug(f"VRAM detection failed: {e}")
 
@@ -542,12 +549,12 @@ class ComfyClient:
                 if devices:
                     vram_free = devices[0].get("vram_free", 0)
                     if vram_free > 0:
-                        return vram_free / (1024**3)
+                        return float(vram_free) / (1024**3)
         except Exception as e:
             logger.debug(f"Free VRAM detection failed: {e}")
         return 0.0
 
-    def ensure_online(self):
+    def ensure_online(self) -> None:
         """
         Ensure ComfyUI is online, raising an exception if not.
 
@@ -848,7 +855,7 @@ class ComfyClient:
                   workflow uses from that pack, whether installed or not
         """
         # Extract all class_types from the workflow
-        workflow_nodes = {}
+        workflow_nodes: dict[str, list[str]] = {}
         for node_id, node in workflow.items():
             if isinstance(node, dict) and "class_type" in node:
                 class_type = node["class_type"]
@@ -947,7 +954,7 @@ class ComfyClient:
 
         issues = GraphTypeChecker(extract_object_info_types(data)).check(workflow)
 
-        def _as_dict(issue) -> dict[str, Any]:
+        def _as_dict(issue: Any) -> dict[str, Any]:
             return {
                 "node_id": issue.node_id,
                 "input_name": issue.input_name,
@@ -1108,7 +1115,7 @@ class ComfyClient:
                 history = self.get_history(prompt_id)
 
                 if prompt_id in history:
-                    entry = history[prompt_id]
+                    entry: dict = history[prompt_id]
                     status = entry.get("status", {})
 
                     if status.get("completed", False):
@@ -1206,7 +1213,7 @@ class ComfyClient:
     def _upload_asset(
         self,
         endpoint: str,
-        path_or_bytes: "str | Path | bytes | bytearray | memoryview",
+        path_or_bytes: str | Path | bytes | bytearray | memoryview,
         *,
         filename: str | None = None,
         subfolder: str = "",
@@ -1378,7 +1385,7 @@ class ComfyClient:
 
     def upload_image(
         self,
-        path_or_bytes: "str | Path | bytes | bytearray | memoryview",
+        path_or_bytes: str | Path | bytes | bytearray | memoryview,
         *,
         filename: str | None = None,
         subfolder: str = "",
@@ -1436,8 +1443,8 @@ class ComfyClient:
 
     def upload_mask(
         self,
-        path_or_bytes: "str | Path | bytes | bytearray | memoryview",
-        original_ref: "dict | str",
+        path_or_bytes: str | Path | bytes | bytearray | memoryview,
+        original_ref: dict | str,
         *,
         filename: str | None = None,
         subfolder: str = "",
@@ -1481,7 +1488,7 @@ class ComfyClient:
 
     def upload_audio(
         self,
-        path_or_bytes: "str | Path | bytes | bytearray | memoryview",
+        path_or_bytes: str | Path | bytes | bytearray | memoryview,
         *,
         filename: str | None = None,
         subfolder: str = "",
@@ -1789,7 +1796,7 @@ class ComfyClient:
         timeout = timeout or settings.generation.generation_timeout
 
         with LogContext(request_id):
-            result = {
+            result: dict[str, Any] = {
                 "success": False,
                 "prompt_id": None,
                 "images": [],
@@ -1971,7 +1978,9 @@ class ComfyClient:
                     on_progress(idx, total, 0.0, f"Starting {idx + 1}/{total}")
 
                 # Wrap individual progress - bind loop vars as defaults (B023)
-                def item_progress(prog: float, status: str, idx: int = idx, total: int = total):
+                def item_progress(
+                    prog: float, status: str, idx: int = idx, total: int = total
+                ) -> None:
                     if on_progress:
                         overall = (idx + prog) / total
                         on_progress(idx, total, overall, f"[{idx + 1}/{total}] {status}")
@@ -2086,7 +2095,7 @@ class ComfyClient:
         timeout = timeout or settings.generation.video_timeout
 
         with LogContext(request_id):
-            result = {
+            result: dict[str, Any] = {
                 "success": False,
                 "prompt_id": None,
                 "videos": [],
@@ -2110,7 +2119,7 @@ class ComfyClient:
                 from .video import build_video_workflow
 
                 # Build overrides dict from non-None parameters
-                overrides = {}
+                overrides: dict[str, Any] = {}
                 if checkpoint:
                     overrides["checkpoint"] = checkpoint
                 if width is not None:
@@ -2240,7 +2249,7 @@ class ComfyClient:
             )
         if isinstance(source, (bytes, bytearray, memoryview)):
             uploaded = self.upload_audio(source) if kind == "audio" else self.upload_image(source)
-            return uploaded["ref"]
+            return str(uploaded["ref"])
         if isinstance(source, (str, Path)):
             path = Path(source)
             try:
@@ -2249,7 +2258,7 @@ class ComfyClient:
                 is_file = False
             if is_file:
                 uploaded = self.upload_audio(path) if kind == "audio" else self.upload_image(path)
-                return uploaded["ref"]
+                return str(uploaded["ref"])
             return str(source)
         raise InvalidParameterError(
             parameter=kind,
@@ -2263,7 +2272,7 @@ class ComfyClient:
         result: dict[str, Any],
         wait: bool,
         timeout: float,
-        on_progress: "Callable[[float, str], None] | None",
+        on_progress: Callable[[float, str], None] | None,
     ) -> dict | None:
         """
         Queue a workflow and (optionally) wait; fill prompt_id/error on
@@ -2293,7 +2302,7 @@ class ComfyClient:
         return history
 
     @staticmethod
-    def _collect_output_files(history: dict, keys: "tuple[str, ...]") -> list[dict[str, Any]]:
+    def _collect_output_files(history: dict, keys: tuple[str, ...]) -> list[dict[str, Any]]:
         """
         Pull file entries ({filename, subfolder, type}) out of a history
         entry's outputs for the given keys ("images", "audio", "3d", "files",
@@ -2351,7 +2360,7 @@ class ComfyClient:
         preset: str = "standard",
         wait: bool = True,
         timeout: float | None = None,
-        on_progress: "Callable[[float, str], None] | None" = None,
+        on_progress: Callable[[float, str], None] | None = None,
         **overrides: Any,
     ) -> dict[str, Any]:
         """
@@ -2431,7 +2440,7 @@ class ComfyClient:
         preset: str = "music",
         wait: bool = True,
         timeout: float | None = None,
-        on_progress: "Callable[[float, str], None] | None" = None,
+        on_progress: Callable[[float, str], None] | None = None,
         **overrides: Any,
     ) -> dict[str, Any]:
         """
@@ -2502,10 +2511,10 @@ class ComfyClient:
     def separate_audio(
         self,
         audio: Any,
-        stems: "tuple[str, ...] | list[str] | None" = None,
+        stems: tuple[str, ...] | list[str] | None = None,
         wait: bool = True,
         timeout: float | None = None,
-        on_progress: "Callable[[float, str], None] | None" = None,
+        on_progress: Callable[[float, str], None] | None = None,
         **kwargs: Any,
     ) -> dict[str, Any]:
         """
@@ -2580,7 +2589,7 @@ class ComfyClient:
         text_input: str = "",
         wait: bool = True,
         timeout: float | None = None,
-        on_progress: "Callable[[float, str], None] | None" = None,
+        on_progress: Callable[[float, str], None] | None = None,
         **overrides: Any,
     ) -> dict[str, Any]:
         """
@@ -2663,11 +2672,11 @@ class ComfyClient:
     def edit_image(
         self,
         prompt: str,
-        images: "Any | list[Any]",
+        images: Any | list[Any],
         negative: str = "",
         wait: bool = True,
         timeout: float | None = None,
-        on_progress: "Callable[[float, str], None] | None" = None,
+        on_progress: Callable[[float, str], None] | None = None,
         **kwargs: Any,
     ) -> dict[str, Any]:
         """
@@ -2734,10 +2743,10 @@ class ComfyClient:
 
     def rerun_from_png(
         self,
-        source: "str | Path | bytes | bytearray | memoryview",
+        source: str | Path | bytes | bytearray | memoryview,
         wait: bool = True,
         timeout: float | None = None,
-        on_progress: "Callable[[float, str], None] | None" = None,
+        on_progress: Callable[[float, str], None] | None = None,
         extra_pnginfo: dict | None = None,
     ) -> dict[str, Any]:
         """

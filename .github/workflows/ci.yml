@@ -60,17 +60,19 @@ jobs:
           enable-cache: true
 
       - name: Install locked linters
-        run: uv sync --frozen --extra dev --group ci
+        run: uv sync --frozen --extra dev --extra ai --extra websocket --extra validation --extra ui --extra health --group ci
 
       - name: Run ruff
         run: uv run --no-sync ruff check .
+
+      - name: Enforce complexity budget
+        run: uv run --no-sync python scripts/check_complexity.py
 
       - name: Check formatting
         run: uv run --no-sync ruff format --check .
 
       - name: Run type checking
         run: uv run --no-sync mypy comfy_headless
-        continue-on-error: true
 
   test:
     runs-on: ubuntu-latest
@@ -111,6 +113,10 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
+
+      - name: Install site dependencies
+        if: matrix.python-version == '3.12'
+        run: npm --prefix site ci && npm --prefix site audit --audit-level=moderate
 
       - name: Atlas check
         if: matrix.python-version == '3.12'
