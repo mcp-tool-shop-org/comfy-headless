@@ -33,6 +33,8 @@ Usage:
     print(secret.get_masked())  # "data****word"
 """
 
+from __future__ import annotations
+
 import hashlib
 import hmac
 import os
@@ -113,7 +115,7 @@ class SecretValue:
 
     __slots__ = ("_value",)
 
-    def __init__(self, value: str):
+    def __init__(self, value: str) -> None:
         self._value = value
 
     def get_secret_value(self) -> str:
@@ -208,10 +210,10 @@ class SecretsManager:
             ...
     """
 
-    def __init__(self, config: SecretsManagerConfig | None = None):
+    def __init__(self, config: SecretsManagerConfig | None = None) -> None:
         self.config = config or SecretsManagerConfig()
         self._cache: dict[str, SecretValue] = {}
-        self._vault_client = None
+        self._vault_client: Any = None
 
         # Load .env file if available
         if self.config.load_dotenv and DOTENV_AVAILABLE:
@@ -224,7 +226,7 @@ class SecretsManager:
         if self.config.vault_enabled and VAULT_AVAILABLE:
             self._init_vault()
 
-    def _init_vault(self):
+    def _init_vault(self) -> None:
         """Initialize HashiCorp Vault client."""
         vault_url = self.config.vault_url or os.environ.get("VAULT_ADDR")
         vault_token = self.config.vault_token or os.environ.get("VAULT_TOKEN")
@@ -263,7 +265,8 @@ class SecretsManager:
                 path=path,
                 mount_point=self.config.vault_mount_point,
             )
-            return secret["data"]["data"].get("value")
+            value = secret["data"]["data"].get("value")
+            return value if isinstance(value, str) else None
         except Exception as e:
             logger.debug(f"Vault lookup failed for {key}: {e}")
             return None
@@ -352,7 +355,7 @@ class SecretsManager:
         """Check if a secret exists."""
         return self.get(key) is not None
 
-    def set(self, key: str, value: str):
+    def set(self, key: str, value: str) -> None:
         """
         Set a secret in memory cache.
 
@@ -360,7 +363,7 @@ class SecretsManager:
         """
         self._cache[key] = SecretValue(value)
 
-    def clear_cache(self):
+    def clear_cache(self) -> None:
         """Clear the in-memory cache."""
         self._cache.clear()
 
@@ -505,7 +508,7 @@ def redact_dict(
 
     sensitive_lower = [k.lower() for k in sensitive_keys]
 
-    result = {}
+    result: dict[str, Any] = {}
     for key, value in data.items():
         key_lower = key.lower()
         if any(s in key_lower for s in sensitive_lower):

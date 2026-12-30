@@ -22,12 +22,15 @@ Usage:
     # Later: manager.cleanup()
 """
 
+from __future__ import annotations
+
 import atexit
 import signal
 import threading
 import time
 from collections.abc import Callable
 from pathlib import Path
+from typing import Literal
 
 from .config import get_temp_dir, settings
 from .logging_config import get_logger
@@ -71,7 +74,7 @@ class TempFileManager:
         base_dir: Path | None = None,
         auto_cleanup: bool = True,
         max_age_seconds: float = 3600.0,
-    ):
+    ) -> None:
         """
         Initialize the temp file manager.
 
@@ -132,17 +135,17 @@ class TempFileManager:
         logger.debug(f"Created temp file: {filepath.name}")
         return filepath
 
-    def track_file(self, filepath: Path):
+    def track_file(self, filepath: Path) -> None:
         """Track an externally created file for cleanup."""
         with self._lock:
             self._files.add(Path(filepath))
 
-    def untrack_file(self, filepath: Path):
+    def untrack_file(self, filepath: Path) -> None:
         """Remove a file from tracking (but don't delete it)."""
         with self._lock:
             self._files.discard(Path(filepath))
 
-    def cleanup(self, force: bool = False):
+    def cleanup(self, force: bool = False) -> None:
         """
         Clean up tracked temp files.
 
@@ -198,11 +201,11 @@ class TempFileManager:
         if files_to_remove:
             logger.info(f"Cleaned up {len(files_to_remove)} temp files")
 
-    def cleanup_all(self):
+    def cleanup_all(self) -> None:
         """Clean up all tracked files regardless of age."""
         self.cleanup(force=True)
 
-    def cleanup_old(self):
+    def cleanup_old(self) -> None:
         """Clean up only old files based on max_age_seconds."""
         self.cleanup(force=False)
 
@@ -224,10 +227,12 @@ class TempFileManager:
                     pass
         return total
 
-    def __enter__(self):
+    def __enter__(self) -> TempFileManager:
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(
+        self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: object
+    ) -> Literal[False]:
         if self.auto_cleanup:
             self.cleanup_all()
         return False
@@ -250,12 +255,12 @@ def get_temp_manager() -> TempFileManager:
     return _global_manager
 
 
-def register_cleanup_callback(callback: Callable[[], None]):
+def register_cleanup_callback(callback: Callable[[], None]) -> None:
     """Register a callback to be called during cleanup."""
     _cleanup_callbacks.append(callback)
 
 
-def cleanup_temp_files(max_age_seconds: float | None = None):
+def cleanup_temp_files(max_age_seconds: float | None = None) -> None:
     """
     Clean up old temp files in the comfy_headless temp directory.
 
@@ -266,7 +271,7 @@ def cleanup_temp_files(max_age_seconds: float | None = None):
         Handles TOCTOU race conditions gracefully - files that disappear
         between listing and deletion are simply skipped.
     """
-    max_age = max_age_seconds or settings.ui.temp_cleanup_interval
+    max_age = settings.ui.temp_cleanup_interval if max_age_seconds is None else max_age_seconds
     temp_dir = get_temp_dir()
 
     if not temp_dir.exists():
@@ -283,7 +288,7 @@ def cleanup_temp_files(max_age_seconds: float | None = None):
                 # Check if it's a file (not directory) and old enough
                 if stat_info.st_mode & 0o100000:  # S_IFREG - regular file
                     age = now - stat_info.st_mtime
-                    if age > max_age:
+                    if max_age == 0 or age > max_age:
                         try:
                             filepath.unlink()
                             cleaned += 1
@@ -304,7 +309,7 @@ def cleanup_temp_files(max_age_seconds: float | None = None):
         logger.info(f"Cleaned up {cleaned} old temp files")
 
 
-def cleanup_all():
+def cleanup_all() -> None:
     """Run all cleanup operations."""
     logger.info("Running full cleanup")
 
@@ -323,24 +328,25 @@ def cleanup_all():
             logger.warning(f"Cleanup callback failed: {e}")
 
 
-def register_shutdown_handlers():
+def register_shutdown_handlers() -> None:
     """Register cleanup handlers for graceful shutdown."""
     global _shutdown_registered
 
     if _shutdown_registered:
         return
 
-    def shutdown_handler(_signum=None, _frame=None):
-        logger.info("Shutdown signal received, cleaning up...")
-        cleanup_all()
+    def shutdown_handler(signum: int, _frame: object) -> None:
+        # Let atexit run the registered callbacks once, then terminate.
+        raise SystemExit(128 + signum)
 
     # Register atexit handler
     atexit.register(cleanup_all)
 
     # Register signal handlers (if possible)
     try:
-        signal.signal(signal.SIGTERM, shutdown_handler)
-        signal.signal(signal.SIGINT, shutdown_handler)
+        if signal.getsignal(signal.SIGTERM) == signal.SIG_DFL:
+            signal.signal(signal.SIGTERM, shutdown_handler)
+        # Preserve Python's KeyboardInterrupt and application-installed handlers.
     except (OSError, ValueError):
         # Signal handlers may not work in all environments (e.g., Windows threads)
         pass
@@ -365,13 +371,13 @@ class CleanupThread(threading.Thread):
         cleaner.stop()
     """
 
-    def __init__(self, interval: float = 3600.0, max_file_age: float = 7200.0):
+    def __init__(self, interval: float = 3600.0, max_file_age: float = 7200.0) -> None:
         super().__init__(daemon=True)
         self.interval = interval
         self.max_file_age = max_file_age
         self._stop_event = threading.Event()
 
-    def run(self):
+    def run(self) -> None:
         logger.info(f"Cleanup thread started (interval: {self.interval}s)")
 
         while not self._stop_event.wait(self.interval):
@@ -380,7 +386,7 @@ class CleanupThread(threading.Thread):
             except Exception as e:
                 logger.error(f"Cleanup thread error: {e}")
 
-    def stop(self):
+    def stop(self) -> None:
         """Stop the cleanup thread."""
         self._stop_event.set()
         self.join(timeout=5)

@@ -16,6 +16,8 @@ Usage:
     report = checker.full_report()
 """
 
+from __future__ import annotations
+
 import shutil
 import threading
 import time
@@ -389,7 +391,7 @@ class HealthChecker:
             checker.attempt_recovery()
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._checks: dict[str, Callable[[], ComponentHealth]] = {
             "comfyui": check_comfyui_health,
             "ollama": check_ollama_health,
@@ -529,7 +531,7 @@ class HealthMonitor:
         interval: float = 60.0,
         auto_recover: bool = True,
         on_unhealthy: Callable[[HealthReport], None] | None = None,
-    ):
+    ) -> None:
         self.interval = interval
         self.auto_recover = auto_recover
         self.on_unhealthy = on_unhealthy
@@ -543,7 +545,7 @@ class HealthMonitor:
     def last_report(self) -> HealthReport | None:
         return self._last_report
 
-    def start(self):
+    def start(self) -> None:
         """Start background monitoring."""
         if self._running:
             return
@@ -553,14 +555,14 @@ class HealthMonitor:
         self._thread.start()
         logger.info(f"Health monitor started (interval: {self.interval}s)")
 
-    def stop(self):
+    def stop(self) -> None:
         """Stop background monitoring."""
         self._running = False
         if self._thread:
             self._thread.join(timeout=5)
         logger.info("Health monitor stopped")
 
-    def _monitor_loop(self):
+    def _monitor_loop(self) -> None:
         """Main monitoring loop."""
         while self._running:
             try:

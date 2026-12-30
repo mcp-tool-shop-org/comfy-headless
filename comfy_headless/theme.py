@@ -30,11 +30,11 @@ DARK_COLORS = {
     "surface": "#232830",  # Storm gray
     "surface_alt": "#2D3540",  # Lighter storm
     "input_bg": "#232830",  # Match surface
-    "border": "#3A4554",  # Steel blue border
+    "border": "#667785",  # Steel blue border
     "border_focus": "#7EC8C8",  # Pastel teal
     "text_primary": "#F0F4F8",  # Ice white
     "text_secondary": "#B0BEC5",  # Muted ice
-    "text_muted": "#78909C",  # Cool gray
+    "text_muted": "#C3CFDB",  # Cool gray
 }
 
 # Light mode (Ocean Mist light)
@@ -42,17 +42,17 @@ LIGHT_COLORS = {
     "background": "#F0F4F8",  # Ice white
     "surface": "#FFFFFF",  # Pure white
     "surface_alt": "#E8EEF2",  # Light mist
-    "border": "#B0BEC5",  # Cool border
-    "border_focus": "#5BA3A3",  # Deeper teal
+    "border": "#657682",  # Cool border
+    "border_focus": "#075C60",  # Deeper teal
     "text_primary": "#1A2530",  # Deep slate text
-    "text_secondary": "#546E7A",  # Muted slate
-    "text_muted": "#90A4AE",  # Light muted
+    "text_secondary": "#384D5A",  # Muted slate
+    "text_muted": "#435461",  # Light muted
 }
 
 # Ocean Mist Accent Colors
 ACCENT = {
     "blue": "#7EC8C8",  # Pastel teal (primary dark)
-    "blue_light": "#5BA3A3",  # Deeper teal (primary light)
+    "blue_light": "#075C60",  # Deeper teal (primary light)
     "green": "#98D4BB",  # Seafoam
     "red": "#E57373",  # Soft coral
     "orange": "#FFB74D",  # Warm sand
@@ -65,10 +65,10 @@ ACCENT = {
 
 # Ocean Mist Gray scale
 GRAYS = {
-    "gray": "#90A4AE",  # Cool gray
-    "gray2": "#78909C",  # Medium cool
-    "gray3": "#546E7A",  # Deep cool
-    "gray4": "#3A4554",  # Steel blue
+    "gray": "#435461",  # Cool gray
+    "gray2": "#C3CFDB",  # Medium cool
+    "gray3": "#384D5A",  # Deep cool
+    "gray4": "#667785",  # Steel blue
     "gray5": "#2D3540",  # Storm gray light
     "gray6": "#232830",  # Storm gray
 }
@@ -113,6 +113,18 @@ RADIUS = {
 # =============================================================================
 
 CUSTOM_CSS = """
+.gradio-container :focus-visible {
+    outline: 3px solid #075C60 !important;
+    outline-offset: 3px !important;
+    box-shadow: 0 0 0 3px white !important;
+}
+.dark .gradio-container :focus-visible { outline-color: #9EEDE4 !important; box-shadow: 0 0 0 3px #141618 !important; }
+@media (forced-colors: active) {
+    .gradio-container :focus-visible, .dark .gradio-container :focus-visible {
+        outline: 3px solid Highlight !important;
+    }
+}
+
 /* ============================================================================
    Ocean Mist Design System - Pastel Apple-Inspired
    Font: SF Pro (system-ui), Colors: Cool Teal & Seafoam
@@ -121,7 +133,7 @@ CUSTOM_CSS = """
 :root {
     /* Ocean Mist Accent Colors */
     --ocean-teal: #7EC8C8;
-    --ocean-teal-hover: #6BB8B8;
+    --ocean-teal-hover: #9EEDE4;
     --ocean-seafoam: #98D4BB;
     --ocean-coral: #E57373;
     --ocean-sand: #FFB74D;
@@ -129,10 +141,10 @@ CUSTOM_CSS = """
     --ocean-powder: #A8C5E2;
 
     /* Ocean Mist Gray Scale */
-    --ocean-gray: #90A4AE;
-    --ocean-gray2: #78909C;
-    --ocean-gray3: #546E7A;
-    --ocean-gray4: #3A4554;
+    --ocean-gray: #435461;
+    --ocean-gray2: #C3CFDB;
+    --ocean-gray3: #384D5A;
+    --ocean-gray4: #405161;
     --ocean-gray5: #2D3540;
     --ocean-gray6: #232830;
 
@@ -143,12 +155,12 @@ CUSTOM_CSS = """
 
     /* Ocean Mist Labels */
     --ocean-label: #F0F4F8;
-    --ocean-label-secondary: rgba(176, 190, 197, 0.8);
-    --ocean-label-tertiary: rgba(120, 144, 156, 0.6);
+    --ocean-label-secondary: #CFDAE3;
+    --ocean-label-tertiary: #BDCEDC;
 
     /* Ocean Mist Separators */
     --ocean-separator: rgba(58, 69, 84, 0.6);
-    --ocean-separator-opaque: #3A4554;
+    --ocean-separator-opaque: #92A6B7;
 
     /* Spacing (Apple 8pt grid) */
     --spacing-xs: 4px;
@@ -178,8 +190,9 @@ CUSTOM_CSS = """
     -moz-osx-font-smoothing: grayscale !important;
 }
 
-/* Force Ocean Mist deep slate background */
-.dark, body, .gradio-container {
+body, .gradio-container { background-color: #F0F4F8 !important; color: #1A2530; }
+.dark, .dark .gradio-container {
+    color: #F0F4F8;
     background-color: #141618 !important;
 }
 
@@ -199,8 +212,8 @@ button, .btn {
 button.primary,
 button[class*="primary"],
 .svelte-cmf5ev.primary {
-    background-color: #5BA3A3 !important;
-    background: linear-gradient(135deg, #6BB8B8 0%, #5BA3A3 100%) !important;
+    background-color: #075C60 !important;
+    background: linear-gradient(135deg, #094B50 0%, #075C60 100%) !important;
     color: #FFFFFF !important;
     border: none !important;
     min-height: 44px !important;
@@ -213,7 +226,7 @@ button[class*="primary"],
 .generate-btn:hover,
 button.primary:hover,
 button[class*="primary"]:hover {
-    background: linear-gradient(135deg, #7EC8C8 0%, #6BB8B8 100%) !important;
+    background: linear-gradient(135deg, #075C60 0%, #094B50 100%) !important;
     transform: scale(0.98) !important;
 }
 
@@ -222,6 +235,18 @@ button.primary:active,
 button[class*="primary"]:active {
     transform: scale(0.96) !important;
     opacity: 0.9 !important;
+}
+
+/* Light controls inherit their own foreground, hover and surface colors. */
+body:not(.dark) .gradio-container:not(.dark) {
+    --ocean-bg-secondary: #FFFFFF;
+    --ocean-label: #172737;
+    --ocean-label-secondary: #384D5A;
+    --ocean-label-tertiary: #435461;
+    --ocean-separator-opaque: #657682;
+    --ocean-gray4: #C6DBE5;
+    --ocean-gray5: #E8EEF2;
+    --ocean-teal: #075C60;
 }
 
 /* Secondary button - Subtle steel gray */
@@ -266,6 +291,13 @@ button[class*="secondary"]:hover {
     color: var(--ocean-label) !important;
 }
 
+.gradio-container button[role="tab"][aria-selected="true"] {
+    color: var(--ocean-label) !important;
+    background-color: var(--ocean-gray4) !important;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
 .tabs > .tab-nav > button.selected {
     background-color: var(--ocean-gray4) !important;
     color: var(--ocean-label) !important;
@@ -293,11 +325,12 @@ input[type="text"]:focus,
 input[type="number"]:focus {
     border-color: var(--ocean-teal) !important;
     box-shadow: 0 0 0 4px rgba(126, 200, 200, 0.25) !important;
-    outline: none !important;
+    outline-offset: 3px;
 }
 
 textarea::placeholder,
 input::placeholder {
+    opacity: 1 !important;
     color: var(--ocean-label-tertiary) !important;
 }
 
@@ -479,6 +512,7 @@ select:disabled {
     height: 28px !important;
     font-size: 0.9rem !important;
     border-radius: 6px !important;
+    color: #122B28 !important;
     background: linear-gradient(135deg, #98D4BB 0%, #7BC9A0 100%) !important;
     border: none !important;
     cursor: pointer !important;
@@ -502,6 +536,7 @@ select:disabled {
 }
 
 .dark .brain-btn {
+    color: #122B28 !important;
     background: linear-gradient(135deg, #98D4BB 0%, #7BC9A0 100%) !important;
 }
 
@@ -622,7 +657,7 @@ def create_comfy_theme() -> gr.themes.Base:
     Returns:
         gr.themes.Base: Configured Gradio theme
     """
-    theme = gr.themes.Soft(
+    theme: gr.themes.Base = gr.themes.Soft(
         # Core hues - Teal/Cyan primary
         primary_hue=colors.cyan,
         secondary_hue=colors.slate,
@@ -652,7 +687,7 @@ def create_comfy_theme() -> gr.themes.Base:
         # =================================================================
         block_border_width="1px",
         block_border_color=LIGHT_COLORS["border"],
-        block_border_color_dark=DARK_COLORS["border"],  # Steel blue #3A4554
+        block_border_color_dark=DARK_COLORS["border"],  # Steel blue #667785
         border_color_primary=LIGHT_COLORS["border"],
         border_color_primary_dark=DARK_COLORS["border"],
         # =================================================================
@@ -665,10 +700,10 @@ def create_comfy_theme() -> gr.themes.Base:
         # =================================================================
         # PRIMARY BUTTONS (Soft Teal - NOT orange!)
         # =================================================================
-        button_primary_background_fill="#5BA3A3",  # Soft teal
-        button_primary_background_fill_dark="#5BA3A3",  # Soft teal (same for dark)
-        button_primary_background_fill_hover="#6BB8B8",  # Lighter teal on hover
-        button_primary_background_fill_hover_dark="#6BB8B8",
+        button_primary_background_fill="#075C60",  # Soft teal
+        button_primary_background_fill_dark="#075C60",  # Soft teal (same for dark)
+        button_primary_background_fill_hover="#094B50",  # Lighter teal on hover
+        button_primary_background_fill_hover_dark="#094B50",
         button_primary_text_color="#FFFFFF",  # White text
         button_primary_text_color_dark="#FFFFFF",  # White text
         button_primary_border_color="transparent",
@@ -677,7 +712,7 @@ def create_comfy_theme() -> gr.themes.Base:
         # SECONDARY BUTTONS (Steel Blue Gray)
         # =================================================================
         button_secondary_background_fill=LIGHT_COLORS["surface"],
-        button_secondary_background_fill_dark=GRAYS["gray4"],  # Steel blue #3A4554
+        button_secondary_background_fill_dark=DARK_COLORS["surface"],  # Steel blue #667785
         button_secondary_text_color=LIGHT_COLORS["text_primary"],
         button_secondary_text_color_dark=DARK_COLORS["text_primary"],
         button_secondary_border_color=LIGHT_COLORS["border"],
@@ -697,7 +732,7 @@ def create_comfy_theme() -> gr.themes.Base:
         # =================================================================
         link_text_color=ACCENT["blue_light"],
         link_text_color_dark=ACCENT["teal"],  # Powder blue #A8C5E2
-        link_text_color_hover="#6BB8B8",
+        link_text_color_hover="#094B50",
         link_text_color_hover_dark="#8AD4D4",
         # =================================================================
         # FORM ELEMENTS (Pastel Teal)

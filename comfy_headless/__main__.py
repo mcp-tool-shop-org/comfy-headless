@@ -3,11 +3,13 @@ Comfy Headless - CLI Entry Point
 Run with: python -m comfy_headless
 """
 
+from __future__ import annotations
+
 import argparse
 import sys
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description="Comfy Headless - Headless ComfyUI Interface")
     parser.add_argument(
         "--port", "-p", type=int, default=7861, help="Port to run the UI on (default: 7861)"

@@ -13,13 +13,15 @@ from __future__ import annotations
 import random
 import tempfile
 import time
+from typing import Any
 
 import gradio as gr
 
 from .client import ComfyClient
 from .config import settings
 from .help_system import format_help_list, get_help, get_help_for_error, list_topics
-from .theme import create_comfy_theme, get_css
+from .ui_controls import block_options, launch_options, serve
+from .ui_controls import status as live_status
 from .video import (
     VIDEO_PRESETS,
 )
@@ -279,14 +281,14 @@ def _get_current_job_info() -> str:
 """
 
 
-def refresh_models() -> tuple:
+def refresh_models() -> list[str]:
     """Get available checkpoints. Returns (choices, interactive) for Gradio."""
     if not _is_online_cached():
         return ["ComfyUI offline - start to load models"]
     return client.get_checkpoints() or ["(No models found)"]
 
 
-def get_models_update():
+def get_models_update() -> dict:
     """Get models with interactive state for dropdown update."""
     if not _is_online_cached():
         return gr.update(choices=["ComfyUI offline"], value=None, interactive=False)
@@ -413,7 +415,7 @@ def refresh_motion_models() -> list[str]:
     return models if models else ["v3_sd15_mm.ckpt", "mm_sd_v15_v2.ckpt"]
 
 
-def get_motion_models_update():
+def get_motion_models_update() -> dict:
     """Get motion models with interactive state for dropdown update."""
     if not _is_online_cached():
         return gr.update(choices=["ComfyUI offline"], value=None, interactive=False)
@@ -426,15 +428,19 @@ def get_motion_models_update():
 # ============================================================================
 
 
-def apply_preset(preset_name: str):
+def apply_preset(preset_name: str) -> tuple[int, int, int]:
     """Apply a preset's settings"""
     # Map friendly name to preset key
     preset_key = PRESETS.get(preset_name, "quality")
     preset = GENERATION_PRESETS.get(preset_key, GENERATION_PRESETS["quality"])
-    return preset.get("width", 1024), preset.get("height", 1024), preset.get("steps", 25)
+    return (
+        int(preset.get("width", 1024)),
+        int(preset.get("height", 1024)),
+        int(preset.get("steps", 25)),
+    )
 
 
-def apply_video_preset(preset_name: str):
+def apply_video_preset(preset_name: str) -> tuple[int, int, int, int, int]:
     """Apply a video preset's settings"""
     # Map friendly name to preset key
     preset_key = VIDEO_PRESET_NAMES.get(preset_name, "standard")
@@ -467,7 +473,7 @@ def generate_image(
     sampler: str,
     scheduler: str,
     seed: int,
-    progress=gr.Progress(),
+    progress: gr.Progress = gr.Progress(),
 ) -> tuple:
     """Generate an image and return it with metadata"""
 
@@ -560,7 +566,7 @@ def generate_image(
     return None, format_error_with_suggestions("Generation timed out", "GENERATION_TIMEOUT")
 
 
-def cancel_generation():
+def cancel_generation() -> str:
     """Cancel current generation"""
     if client.cancel_current():
         return "Cancelled current job"
@@ -580,7 +586,7 @@ def generate_video(
     cfg: float,
     motion_scale: float,
     seed: int,
-    progress=gr.Progress(),
+    progress: gr.Progress = gr.Progress(),
 ) -> tuple:
     """Generate a video and return it with metadata"""
 
@@ -723,7 +729,7 @@ def get_history_list() -> list[list[str]]:
 # ============================================================================
 
 
-def create_ui():
+def create_ui() -> gr.Blocks:
     """Create the Gradio interface with 2026 design best practices."""
     global _cached_online_status
 
@@ -737,12 +743,8 @@ def create_ui():
     _ui_version = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     print(f"UI Version: {_ui_version}")
 
-    # Store theme/css for launch() - Gradio 6.0 requirement
-    global _theme, _custom_css
-    _theme = create_comfy_theme()
-    _custom_css = get_css()
-
-    with gr.Blocks(title=f"Comfy Headless v{_ui_version}") as app:
+    with gr.Blocks(title=f"Comfy Headless v{_ui_version}", **block_options()) as app:
+        gr.Markdown("# Comfy Headless")
         # Prompt Studio Sidebar
         with gr.Sidebar(position="right", open=False, elem_id="prompt-studio-sidebar"):
             gr.Markdown("## Prompt Studio")
@@ -769,7 +771,7 @@ def create_ui():
                 )
 
             enhance_btn = gr.Button("Enhance Prompt", variant="primary")
-            enhance_status = gr.Markdown("")
+            enhance_status = live_status("")
 
             gr.Markdown("---")
             gr.Markdown("*Powered by local LLM via Ollama*")
@@ -843,7 +845,7 @@ def create_ui():
                             type="filepath",
                             height=512,
                         )
-                        output_info = gr.Markdown("")
+                        output_info = live_status("")
 
                 # Event handlers
                 preset.change(
@@ -872,7 +874,9 @@ def create_ui():
                 cancel_btn.click(cancel_generation, outputs=[output_info])
 
                 # Connect Prompt Studio enhance button to Image tab prompt
-                def enhance_image_prompt(current_prompt, mode, style):
+                def enhance_image_prompt(
+                    current_prompt: str, mode: str, style: str
+                ) -> tuple[str, str]:
                     enhanced, status = enhance_prompt_with_ollama(current_prompt, mode, style)
                     return enhanced, status
 
@@ -958,7 +962,7 @@ def create_ui():
                             label="Output",
                             height=512,
                         )
-                        video_output_info = gr.Markdown("")
+                        video_output_info = live_status("")
 
                 # Video event handlers
                 video_preset.change(
@@ -999,7 +1003,7 @@ def create_ui():
 
                 with gr.Row():
                     with gr.Column(scale=3):
-                        queue_status_detailed = gr.Markdown(_get_detailed_queue_status())
+                        queue_status_detailed = live_status(_get_detailed_queue_status())
                     with gr.Column(scale=1):
                         refresh_queue_btn = gr.Button("🔄 Refresh", variant="secondary")
 
@@ -1009,9 +1013,8 @@ def create_ui():
                 with gr.Row():
                     cancel_current_btn = gr.Button("⏹️ Cancel Current", variant="secondary", scale=1)
                     clear_queue_btn = gr.Button("🗑️ Clear Queue", variant="secondary", scale=1)
-                    pause_queue_btn = gr.Button("⏸️ Pause Queue", variant="secondary", scale=1)
 
-                queue_action_status = gr.Markdown("")
+                queue_action_status = live_status("")
 
                 gr.Markdown("---")
 
@@ -1019,7 +1022,7 @@ def create_ui():
                 # Currently Running
                 # -------------------------------------------------------------
                 with gr.Accordion("🔄 Currently Running", open=True):
-                    current_job_info = gr.Markdown(_get_current_job_info())
+                    current_job_info = live_status(_get_current_job_info())
                     gr.Markdown("")
 
                 # -------------------------------------------------------------
@@ -1027,7 +1030,7 @@ def create_ui():
                 # -------------------------------------------------------------
                 with gr.Accordion("⏳ Pending Jobs", open=False):
 
-                    def get_pending_jobs():
+                    def get_pending_jobs() -> list[list]:
                         """Get pending jobs as table data."""
                         if not _is_online_cached():
                             return [["ComfyUI offline", "—", "—"]]
@@ -1050,7 +1053,7 @@ def create_ui():
                     pending_table = gr.Dataframe(
                         headers=["#", "Job ID", "Status"],
                         value=get_pending_jobs(),
-                        label="",
+                        label="Pending jobs",
                         interactive=False,
                     )
 
@@ -1062,7 +1065,7 @@ def create_ui():
                 gr.Markdown("### 📜 Generation History")
                 gr.Markdown("*Recent generations from this session*")
 
-                def get_enhanced_history():
+                def get_enhanced_history() -> list[list]:
                     """Get enhanced history with more details."""
                     if not _is_online_cached():
                         return [["ComfyUI offline", "—", "—", "—", "—"]]
@@ -1116,7 +1119,7 @@ def create_ui():
                 history_table = gr.Dataframe(
                     headers=["Job ID", "Status", "Outputs", "Action"],
                     value=get_enhanced_history(),
-                    label="",
+                    label="Job history",
                     interactive=False,
                     wrap=True,
                 )
@@ -1124,16 +1127,15 @@ def create_ui():
                 with gr.Row():
                     selected_history_id = gr.Textbox(
                         label="Selected Job",
-                        placeholder="Click a row to select...",
-                        interactive=False,
+                        placeholder="Enter a value or select a table row",
+                        interactive=True,
                         scale=2,
                     )
                     view_history_btn = gr.Button("👁️ View Details", scale=1)
-                    reload_history_btn = gr.Button("📥 Load Settings", scale=1)
 
                 # History details panel
                 with gr.Accordion("📋 Job Details", open=False):
-                    history_details = gr.Markdown("*Select a job to view details*")
+                    history_details = live_status("*Select a job to view details*")
 
                     with gr.Row():
                         history_preview = gr.Image(
@@ -1146,7 +1148,7 @@ def create_ui():
                 # -------------------------------------------------------------
                 # Event Handlers
                 # -------------------------------------------------------------
-                def refresh_all_queue():
+                def refresh_all_queue() -> tuple:
                     """Refresh all queue-related displays."""
                     return (
                         _get_detailed_queue_status(),
@@ -1156,28 +1158,27 @@ def create_ui():
                         "",
                     )
 
-                def clear_queue_action():
+                def clear_queue_action() -> tuple[str, str]:
                     """Clear the queue and return status."""
                     client.clear_queue()
                     return "✅ Queue cleared", _get_detailed_queue_status()
 
-                def cancel_current_action():
+                def cancel_current_action() -> tuple[str, str]:
                     """Cancel current job."""
-                    client.interrupt()
-                    return "✅ Cancellation requested", _get_current_job_info()
+                    return cancel_generation(), _get_current_job_info()
 
-                def on_history_select(evt: gr.SelectData, data):
+                def on_history_select(evt: gr.SelectData, data: Any) -> str:
                     """Handle history row selection."""
                     if evt.index is not None and len(data) > evt.index[0]:
-                        full_id = data[evt.index[0]][0]
+                        full_id = data.iloc[evt.index[0], 0]
                         # The ID is truncated, need to find full ID
                         history = client.get_history()
                         for prompt_id in history:
                             if prompt_id.startswith(full_id.replace("...", "")):
-                                return prompt_id
+                                return str(prompt_id)
                     return ""
 
-                def view_history_details(job_id: str):
+                def view_history_details(job_id: str) -> tuple[str, dict]:
                     """View details of a history job."""
                     if not job_id:
                         return "*Select a job first*", gr.update(visible=False)
@@ -1259,31 +1260,6 @@ def create_ui():
                     outputs=[history_details, history_preview],
                 )
 
-                def reload_history_settings(job_id: str):
-                    """Load settings from a history job back into the UI."""
-                    if not job_id:
-                        return "⚠️ Select a job first"
-                    # Note: This is a placeholder - actual implementation would
-                    # extract settings and return them to Image/Video tab inputs
-                    return f"✅ Settings from job `{job_id[:16]}...` would be loaded to Image tab"
-
-                reload_history_btn.click(
-                    reload_history_settings,
-                    inputs=[selected_history_id],
-                    outputs=[queue_action_status],
-                )
-
-                def pause_queue_action():
-                    """Toggle queue pause state (placeholder - ComfyUI doesn't have native pause)."""
-                    # Note: ComfyUI doesn't have a native pause API
-                    # This would need custom implementation or extension
-                    return "⚠️ Pause not supported by ComfyUI (use Cancel Current instead)"
-
-                pause_queue_btn.click(
-                    pause_queue_action,
-                    outputs=[queue_action_status],
-                )
-
             # =================================================================
             # TAB: Workflows
             # =================================================================
@@ -1300,7 +1276,7 @@ def create_ui():
                     # ---------------------------------------------------------
                     with gr.Tab("📚 Browse", id="workflows-browse"):
 
-                        def get_workflow_list():
+                        def get_workflow_list() -> list[list]:
                             """Get list of available workflow templates."""
                             library = get_library()
                             templates = library.list_all()
@@ -1329,8 +1305,8 @@ def create_ui():
                         with gr.Row():
                             selected_workflow_id = gr.Textbox(
                                 label="Selected Workflow",
-                                placeholder="Click a row to select...",
-                                interactive=False,
+                                placeholder="Enter a value or select a table row",
+                                interactive=True,
                                 scale=2,
                             )
                             view_workflow_btn = gr.Button("👁️ View Details", scale=1)
@@ -1338,7 +1314,7 @@ def create_ui():
 
                         # Workflow details panel
                         with gr.Accordion("Workflow Details", open=False):
-                            workflow_details = gr.Markdown("*Select a workflow to view details*")
+                            workflow_details = live_status("*Select a workflow to view details*")
 
                             workflow_params_table = gr.Dataframe(
                                 headers=["Parameter", "Type", "Required", "Default", "Description"],
@@ -1347,13 +1323,13 @@ def create_ui():
                                 interactive=False,
                             )
 
-                        def on_workflow_select(evt: gr.SelectData, data):
+                        def on_workflow_select(evt: gr.SelectData, data: Any) -> str:
                             """Handle workflow row selection."""
                             if evt.index is not None and len(data) > evt.index[0]:
-                                return data[evt.index[0]][0]  # Return the ID
+                                return str(data.iloc[evt.index[0], 0])
                             return ""
 
-                        def view_workflow_details(workflow_id: str):
+                        def view_workflow_details(workflow_id: str) -> tuple[str, list]:
                             """Get detailed info about a workflow."""
                             if not workflow_id:
                                 return "*Select a workflow first*", []
@@ -1421,7 +1397,7 @@ def create_ui():
                     with gr.Tab("⚡ Presets", id="workflows-presets"):
                         gr.Markdown("**Generation Presets** - Quick settings for common use cases")
 
-                        def get_presets_data():
+                        def get_presets_data() -> list[list]:
                             """Get all generation presets."""
                             return [
                                 [
@@ -1437,7 +1413,7 @@ def create_ui():
                         gr.Dataframe(
                             headers=["Preset", "Description", "Resolution", "Steps", "CFG"],
                             value=get_presets_data(),
-                            label="",
+                            label="Image presets",
                             interactive=False,
                         )
 
@@ -1454,7 +1430,7 @@ def create_ui():
                         gr.Markdown("---")
                         gr.Markdown("**Video Presets** - Settings for video generation")
 
-                        def get_video_presets_data():
+                        def get_video_presets_data() -> list[list]:
                             """Get all video presets."""
                             return [
                                 [
@@ -1473,7 +1449,7 @@ def create_ui():
                         gr.Dataframe(
                             headers=["Preset", "Resolution", "Frames", "FPS", "Steps", "Model"],
                             value=get_video_presets_data(),
-                            label="",
+                            label="Video presets",
                             interactive=False,
                         )
 
@@ -1521,15 +1497,15 @@ def create_ui():
                             validate_workflow_btn = gr.Button("✅ Validate Only", scale=1)
                             check_deps_btn = gr.Button("🔍 Check Dependencies", scale=1)
 
-                        import_status = gr.Markdown("")
+                        import_status = live_status("")
 
                         # Dependency details accordion (hidden by default)
                         with gr.Accordion("📦 Dependency Details", open=False):
-                            deps_status = gr.Markdown(
+                            deps_status = live_status(
                                 "*Click 'Check Dependencies' to analyze the workflow*"
                             )
 
-                        def validate_workflow_json(json_str: str):
+                        def validate_workflow_json(json_str: str) -> str:
                             """Validate workflow JSON."""
                             import json as json_module
 
@@ -1577,7 +1553,7 @@ def create_ui():
                             except Exception as e:
                                 return f"❌ Error: {str(e)[:100]}"
 
-                        def check_workflow_dependencies(json_str: str):
+                        def check_workflow_dependencies(json_str: str) -> str:
                             """Check if all required nodes are installed in ComfyUI."""
                             import json as json_module
 
@@ -1649,7 +1625,7 @@ def create_ui():
 
                         def import_workflow(
                             name: str, category: str, description: str, json_str: str
-                        ):
+                        ) -> str:
                             """Import a workflow as a template."""
                             import json as json_module
 
@@ -1826,11 +1802,18 @@ def create_ui():
                         )
 
                         create_btn = gr.Button("✨ Create Workflow", variant="primary")
-                        create_status = gr.Markdown("")
+                        create_status = live_status("")
 
                         def create_custom_workflow(
-                            name, base, desc, width, height, steps, cfg, negative
-                        ):
+                            name: str,
+                            base: str,
+                            desc: str,
+                            width: int,
+                            height: int,
+                            steps: int,
+                            cfg: float,
+                            negative: str,
+                        ) -> str:
                             """Create a custom workflow based on a template."""
                             if not name.strip():
                                 return "❌ Please provide a workflow name"
@@ -1914,7 +1897,7 @@ def create_ui():
                 # -------------------------------------------------------------
                 with gr.Row():
                     gr.Markdown("### 🎨 Model Browser")
-                    models_status = gr.Markdown("", elem_id="models-status")
+                    models_status = live_status("", elem_id="models-status")
 
                 # -------------------------------------------------------------
                 # Search and Filter
@@ -1926,7 +1909,7 @@ def create_ui():
                         scale=3,
                     )
                     model_type_filter = gr.Dropdown(
-                        choices=["All Types", "Checkpoints", "LoRAs", "VAEs", "Motion Models"],
+                        choices=["All Types", "Checkpoints", "LoRAs", "Motion Models"],
                         value="All Types",
                         label="Filter by Type",
                         scale=1,
@@ -1938,7 +1921,7 @@ def create_ui():
                 # -------------------------------------------------------------
                 with gr.Accordion("📦 Checkpoints (Base Models)", open=True):
 
-                    def get_checkpoints_data():
+                    def get_checkpoints_data() -> list[list]:
                         """Get checkpoints with metadata."""
                         if not _is_online_cached():
                             return [["ComfyUI offline", "—", "—"]]
@@ -1972,7 +1955,7 @@ def create_ui():
                     checkpoints_table = gr.Dataframe(
                         headers=["Model Name", "Type", "Size"],
                         value=get_checkpoints_data(),
-                        label="",
+                        label="Checkpoints",
                         interactive=False,
                         wrap=True,
                     )
@@ -1980,18 +1963,23 @@ def create_ui():
                     with gr.Row():
                         selected_checkpoint = gr.Textbox(
                             label="Selected Checkpoint",
-                            placeholder="Click a row to select...",
-                            interactive=False,
+                            placeholder="Enter a value or select a table row",
+                            interactive=True,
                             scale=3,
                         )
-                        gr.Button("📋 Copy to Clipboard", scale=1)
+                        copy_button = gr.Button("Copy checkpoint name", scale=1)
+                        copy_button.click(
+                            None,
+                            inputs=[selected_checkpoint],
+                            js="name => navigator.clipboard.writeText(name)",
+                        )
 
                 # -------------------------------------------------------------
                 # LoRA Section
                 # -------------------------------------------------------------
                 with gr.Accordion("🎭 LoRA Models", open=False):
 
-                    def get_loras_data():
+                    def get_loras_data() -> list[list]:
                         """Get LoRAs with metadata."""
                         if not _is_online_cached():
                             return [["ComfyUI offline", "—"]]
@@ -2020,7 +2008,7 @@ def create_ui():
                     loras_table = gr.Dataframe(
                         headers=["LoRA Name", "Category"],
                         value=get_loras_data(),
-                        label="",
+                        label="LoRAs",
                         interactive=False,
                         wrap=True,
                     )
@@ -2034,7 +2022,7 @@ def create_ui():
                 # -------------------------------------------------------------
                 with gr.Accordion("🎬 Motion Models (AnimateDiff)", open=False):
 
-                    def get_motion_data():
+                    def get_motion_data() -> list[list]:
                         """Get motion models."""
                         if not _is_online_cached():
                             return [["ComfyUI offline", "—"]]
@@ -2059,7 +2047,7 @@ def create_ui():
                     motion_table = gr.Dataframe(
                         headers=["Motion Model", "Version"],
                         value=get_motion_data(),
-                        label="",
+                        label="Motion models",
                         interactive=False,
                         wrap=True,
                     )
@@ -2076,7 +2064,7 @@ def create_ui():
                             samplers_list = gr.Dataframe(
                                 headers=["Sampler", "Speed", "Quality"],
                                 value=_get_samplers_with_info(),
-                                label="",
+                                label="Samplers",
                                 interactive=False,
                             )
 
@@ -2085,7 +2073,7 @@ def create_ui():
                             schedulers_list = gr.Dataframe(
                                 headers=["Scheduler", "Best For"],
                                 value=_get_schedulers_with_info(),
-                                label="",
+                                label="Schedulers",
                                 interactive=False,
                             )
 
@@ -2102,7 +2090,7 @@ def create_ui():
                 gr.Markdown("---")
                 with gr.Row():
 
-                    def get_model_summary():
+                    def get_model_summary() -> str:
                         """Get summary of all models."""
                         if not _is_online_cached():
                             return "**ComfyUI Offline** - Connect to see model counts"
@@ -2115,13 +2103,13 @@ def create_ui():
 
                         return f"""**Model Summary:** {checkpoints} checkpoints | {loras} LoRAs | {motion} motion models | {samplers} samplers | {schedulers} schedulers"""
 
-                    model_summary = gr.Markdown(get_model_summary())
+                    model_summary = live_status(get_model_summary())
 
                 # -------------------------------------------------------------
                 # Event Handlers
                 # -------------------------------------------------------------
 
-                def filter_models(search_text: str, _type_filter: str):
+                def filter_models(search_text: str, _type_filter: str) -> tuple:
                     """Filter models based on search and type."""
                     checkpoints = get_checkpoints_data()
                     loras = get_loras_data()
@@ -2133,9 +2121,13 @@ def create_ui():
                         loras = [lora for lora in loras if search_lower in lora[0].lower()]
                         motion = [m for m in motion if search_lower in m[0].lower()]
 
-                    return checkpoints, loras, motion
+                    return (
+                        checkpoints if _type_filter in ("All Types", "Checkpoints") else [],
+                        loras if _type_filter in ("All Types", "LoRAs") else [],
+                        motion if _type_filter in ("All Types", "Motion Models") else [],
+                    )
 
-                def refresh_all_models():
+                def refresh_all_models() -> tuple:
                     """Refresh all model lists."""
                     return (
                         get_checkpoints_data(),
@@ -2147,10 +2139,10 @@ def create_ui():
                         "✅ Models refreshed",
                     )
 
-                def on_checkpoint_select(evt: gr.SelectData, data):
+                def on_checkpoint_select(evt: gr.SelectData, data: Any) -> str:
                     """Handle checkpoint row selection."""
                     if evt.index is not None and len(data) > evt.index[0]:
-                        return data[evt.index[0]][0]
+                        return str(data.iloc[evt.index[0], 0])
                     return ""
 
                 # Wire up events
@@ -2194,37 +2186,20 @@ def create_ui():
                 # -------------------------------------------------------------
                 gr.Markdown("### 🔌 Connection & Status")
 
-                with gr.Row():
-                    with gr.Column(scale=2):
-                        # Saved instances dropdown
-                        saved_instances = gr.Dropdown(
-                            choices=["Local (localhost:8188)", "Add new..."],
-                            value="Local (localhost:8188)",
-                            label="ComfyUI Instance",
-                            info="Select or add ComfyUI servers",
-                            allow_custom_value=True,
-                        )
-                    with gr.Column(scale=1):
-                        connection_status = gr.Markdown("⚪ Not tested")
-
-                with gr.Row():
-                    comfy_url = gr.Textbox(
-                        label="ComfyUI URL",
-                        value=settings.comfyui.url,
-                        info="URL of your ComfyUI instance",
-                        scale=3,
-                    )
-                    test_connection_btn = gr.Button("🔍 Test Connection", scale=1)
+                gr.Markdown("The backend is configured by the operator at startup.")
+                connection_status = live_status("Not tested")
+                test_connection_btn = gr.Button("Test configured connection")
 
                 # Diagnostics output
-                connection_diagnostics = gr.Markdown("", visible=False)
+                connection_diagnostics = live_status("", visible=False)
 
-                def test_connection_detailed(url: str):
+                def test_connection_detailed() -> tuple[str, dict]:
                     """Test connection with detailed diagnostics."""
                     import time
 
                     import httpx
 
+                    url = client.base_url
                     diagnostics = []
                     diagnostics.append(f"**Testing:** `{url}`\n")
 
@@ -2304,48 +2279,10 @@ def create_ui():
 
                 test_connection_btn.click(
                     test_connection_detailed,
-                    inputs=[comfy_url],
+                    inputs=[],
                     outputs=[connection_status, connection_diagnostics],
                 )
 
-                # Instance management
-                def handle_instance_change(selected, current_url):
-                    """Handle instance dropdown change."""
-                    if selected == "Add new...":
-                        return current_url  # Keep current, user will edit
-                    elif selected.startswith("Local"):
-                        return "http://localhost:8188"
-                    else:
-                        # Extract URL from "Name (url)" format
-                        if "(" in selected and ")" in selected:
-                            return selected.split("(")[1].rstrip(")")
-                        return current_url
-
-                saved_instances.change(
-                    handle_instance_change,
-                    inputs=[saved_instances, comfy_url],
-                    outputs=[comfy_url],
-                )
-
-                # Apply URL change to client
-                def apply_url_change(url: str):
-                    """Apply URL change to the client."""
-                    settings.comfyui.url = url.rstrip("/")
-                    client.base_url = url.rstrip("/")
-                    return f"✅ URL updated to: `{url}`"
-
-                apply_url_btn = gr.Button("💾 Apply URL Change", variant="primary")
-                url_change_status = gr.Markdown("")
-
-                apply_url_btn.click(
-                    apply_url_change,
-                    inputs=[comfy_url],
-                    outputs=[url_change_status],
-                )
-
-                gr.Markdown("---")
-
-                # -------------------------------------------------------------
                 # Timeout Settings
                 # -------------------------------------------------------------
                 gr.Markdown("### ⏱️ Timeout Settings")
@@ -2386,7 +2323,9 @@ def create_ui():
                         info="Max time for video generation",
                     )
 
-                def apply_timeout_settings(t_connect, t_read, t_image, t_video):
+                def apply_timeout_settings(
+                    t_connect: int, t_read: int, t_image: int, t_video: int
+                ) -> str:
                     """Apply timeout settings."""
                     settings.comfyui.timeout_connect = t_connect
                     settings.comfyui.timeout_read = t_read
@@ -2395,7 +2334,7 @@ def create_ui():
                     return "✅ Timeout settings updated"
 
                 apply_timeouts_btn = gr.Button("💾 Apply Timeout Settings")
-                timeout_status = gr.Markdown("")
+                timeout_status = live_status("")
 
                 apply_timeouts_btn.click(
                     apply_timeout_settings,
@@ -2406,37 +2345,11 @@ def create_ui():
                 gr.Markdown("---")
 
                 # -------------------------------------------------------------
-                # Auto-Reconnect Settings
-                # -------------------------------------------------------------
-                gr.Markdown("### 🔄 Auto-Reconnect")
-
-                with gr.Row():
-                    gr.Checkbox(
-                        label="Enable Auto-Reconnect",
-                        value=True,
-                        info="Automatically try to reconnect when connection is lost",
-                    )
-                    gr.Slider(
-                        5,
-                        60,
-                        value=15,
-                        step=5,
-                        label="Reconnect Interval (s)",
-                        info="Time between reconnection attempts",
-                    )
-
-                gr.Markdown(
-                    "*Auto-reconnect will attempt to restore connection if ComfyUI becomes unavailable*"
-                )
-
-                gr.Markdown("---")
-
-                # -------------------------------------------------------------
                 # System Info Section
                 # -------------------------------------------------------------
                 gr.Markdown("### 💻 System Info")
 
-                def get_system_info():
+                def get_system_info() -> str:
                     if not client.is_online():
                         return "ComfyUI is offline - start ComfyUI and test connection above"
 
@@ -2456,7 +2369,7 @@ def create_ui():
 
                     return "\n".join(info) if info else "No GPU info available"
 
-                system_info = gr.Markdown(get_system_info())
+                system_info = live_status(get_system_info())
                 refresh_system_btn = gr.Button("🔄 Refresh System Info")
                 refresh_system_btn.click(get_system_info, outputs=[system_info])
 
@@ -2476,9 +2389,9 @@ def create_ui():
                         info="Choose a topic to learn more",
                     )
 
-                    help_detail = gr.Markdown("")
+                    help_detail = live_status("")
 
-                    def show_help(topic):
+                    def show_help(topic: str) -> str:
                         if topic:
                             return get_help(topic)
                         return "Select a topic above"
@@ -2488,24 +2401,21 @@ def create_ui():
         # Global refresh handler - updates status and model dropdowns with proper states
     # Clear cache after UI construction - subsequent calls should check live status
     _cached_online_status = None
-    return app
+    interface: gr.Blocks = app
+    return interface
 
 
 # ============================================================================
 # MAIN
 # ============================================================================
 
+
+def launch(port: int = 7861, share: bool = False) -> None:
+    options = launch_options(settings.ui.host, share)
+    serve(create_ui(), server_port=port, inbrowser=True, **options)
+
+
 if __name__ == "__main__":
     import os
 
-    port = int(os.environ.get("GRADIO_SERVER_PORT", 7870))
-    app = create_ui()
-    # Gradio 6.0: pass theme/css to launch()
-    app.launch(
-        server_name="0.0.0.0",
-        server_port=port,
-        share=False,
-        inbrowser=True,
-        theme=_theme,
-        css=_custom_css,
-    )
+    launch(port=int(os.environ.get("GRADIO_SERVER_PORT", 7870)))

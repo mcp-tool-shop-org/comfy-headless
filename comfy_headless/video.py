@@ -16,6 +16,8 @@ Complete video generation support for multiple models:
 Makes video generation accessible through simple presets and settings.
 """
 
+from __future__ import annotations
+
 import random
 from dataclasses import dataclass, field
 from enum import Enum
@@ -676,7 +678,7 @@ class VideoWorkflowBuilder:
     what they want, not how to build it.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._builders = {
             # AnimateDiff family
             VideoModel.ANIMATEDIFF_V2: self._build_animatediff,
@@ -807,7 +809,7 @@ class VideoWorkflowBuilder:
             else "mm_sd_v15_v2.ckpt"
         )
 
-        workflow = {
+        workflow: dict[str, Any] = {
             "1": {
                 "class_type": "CheckpointLoaderSimple",
                 "inputs": {"ckpt_name": settings.checkpoint or "dreamshaper_8.safetensors"},
@@ -1138,7 +1140,7 @@ class VideoWorkflowBuilder:
         guidance = settings.cfg if settings.cfg and settings.cfg > 0 else 6.0
         weight_dtype = "fp8_e4m3fn" if settings.precision.startswith("fp8") else "default"
 
-        workflow = {
+        workflow: dict[str, Any] = {
             # Diffusion model
             "1": {
                 "class_type": "UNETLoader",
@@ -1318,7 +1320,7 @@ class VideoWorkflowBuilder:
             unet_name = f"hunyuanvideo1.5_{res_tag}_{mode_tag}_fp16.safetensors"
             cfg_value = settings.cfg
 
-        workflow = {
+        workflow: dict[str, Any] = {
             # DualCLIPLoader for text encoders
             "1": {
                 "class_type": "DualCLIPLoader",
@@ -1476,7 +1478,7 @@ class VideoWorkflowBuilder:
         - CLIPLoader type="ltxv" for T5 encoder
         - Low CFG (typically 3.0)
         """
-        workflow = {
+        workflow: dict[str, Any] = {
             # Checkpoint
             "1": {
                 "class_type": "CheckpointLoaderSimple",
@@ -1602,10 +1604,10 @@ class VideoWorkflowBuilder:
             "1.3b": "wan2.1_t2v_1.3B_fp16.safetensors",
             "14b": "wan2.2_t2v_14B_fp8_scaled.safetensors",
         }
-        unet_name = model_map.get(settings.variant, model_map["1.3b"])
+        unet_name = model_map.get(settings.variant or "1.3b", model_map["1.3b"])
         shift = settings.shift or 8.0
 
-        workflow = {
+        workflow: dict[str, Any] = {
             # UNET
             "1": {
                 "class_type": "UNETLoader",
@@ -1721,7 +1723,7 @@ class VideoWorkflowBuilder:
         """
         shift = settings.shift or 5.0  # Shift=5 for fast mode
 
-        workflow = {
+        workflow: dict[str, Any] = {
             # High noise model
             "1": {
                 "class_type": "UNETLoader",
@@ -1958,7 +1960,7 @@ def build_video_workflow(
     negative: str = "ugly, blurry, low quality",
     preset: str = "standard",
     init_image: str | None = None,
-    **overrides,
+    **overrides: Any,
 ) -> dict[str, Any]:
     """
     Build a video workflow with preset settings.

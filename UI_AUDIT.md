@@ -158,8 +158,8 @@ button.primary:hover {
 
 | Requirement | Status |
 |-------------|--------|
-| Text contrast ratio | ✅ 4.5:1+ |
-| Focus indicators | ✅ 2px teal ring |
+| Text contrast ratio | Check text against both surface palettes at 4.5:1 or higher |
+| Focus indicators | 3px focus-visible outline with forced-color support |
 | Button touch targets | ✅ 44px minimum |
 | Color independence | ✅ Icons + text labels |
 
@@ -186,7 +186,7 @@ The UI audit recommendations have been **fully implemented**:
 
 1. ✅ **Soft teal primary color** replaces jarring blue
 2. ✅ **Ocean Mist theme** with warm neutrals
-3. ✅ **Full dark mode support** with proper contrast
+3. **Dark mode** uses separate surface and text tokens
 4. ✅ **Spacing tokens** (4/8/16/24/32px scale)
 5. ✅ **Typography system** with Inter font
 6. ✅ **Gradio 6.0 compatibility**

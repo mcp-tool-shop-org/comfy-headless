@@ -57,6 +57,10 @@ Usage:
 
 # Feature flags (detect available optional features)
 # Configuration (import first - other modules depend on it)
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
 from .config import (
     HttpConfig,
     Settings,
@@ -140,7 +144,7 @@ from .retry import (
 )
 
 # Async HTTP client only if httpx is available
-if FEATURES["ai"]:
+if TYPE_CHECKING or FEATURES["ai"]:
     from .http_client import (
         AsyncHttpClient,
         get_async_http_client,
@@ -178,23 +182,16 @@ from .health import (
 )
 
 # WebSocket Client (async, real-time progress)
-try:
-    from .websocket_client import (
-        WEBSOCKETS_AVAILABLE,
-        ComfyWSClient,
-        WSMessageType,
-        WSProgress,
-    )
-except ImportError:
-    # websockets not installed
-    WEBSOCKETS_AVAILABLE = False
-    ComfyWSClient = None
-    WSProgress = None
-    WSMessageType = None
+from .websocket_client import (
+    WEBSOCKETS_AVAILABLE,
+    ComfyWSClient,
+    WSMessageType,
+    WSProgress,
+)
 
 # Intelligence module (v2.4: caching, few-shot, A/B testing)
 # Requires [ai] extra for full functionality (Ollama via httpx)
-if FEATURES["ai"]:
+if TYPE_CHECKING or FEATURES["ai"]:
     from .intelligence import (
         CHAIN_OF_THOUGHT_TEMPLATE,
         # v2.4: Few-shot examples
@@ -422,7 +419,7 @@ _LAZY_IMPORTS = {
 }
 
 
-def __getattr__(name: str):
+def __getattr__(name: str) -> Any:
     """
     Lazy loading for optional features with helpful error messages.
 
@@ -437,19 +434,9 @@ def __getattr__(name: str):
 
         # Special handling for launch
         if name == "launch":
+            from .ui import launch
 
-            def _launch(port: int = 7861, share: bool = False):
-                from .ui import create_ui
-
-                app = create_ui()
-                app.launch(
-                    server_name="0.0.0.0",
-                    server_port=port,
-                    share=share,
-                    inbrowser=True,
-                )
-
-            return _launch
+            return launch
 
         # Import the actual object
         if module:

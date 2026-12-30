@@ -22,6 +22,8 @@ v2.4.0 Enhancements (2026 Best Practices):
 - Node-level type checking
 """
 
+from __future__ import annotations
+
 import copy
 import hashlib
 import json
@@ -29,7 +31,7 @@ import random
 import time
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
 from .logging_config import get_logger
 
@@ -173,7 +175,7 @@ class CompiledWorkflow:
     workflow_hash: str = ""
     compiled_at: float = field(default_factory=time.time)
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         """Compute hash after initialization."""
         if not self.workflow_hash and self.workflow:
             self.workflow_hash = compute_workflow_hash(self.workflow)
@@ -204,7 +206,7 @@ class WorkflowVersion:
         return f"{base}-{self.label}" if self.label else base
 
     @classmethod
-    def parse(cls, version_str: str) -> "WorkflowVersion":
+    def parse(cls, version_str: str) -> WorkflowVersion:
         """Parse version string like '1.2.3' or '1.2.3-beta'."""
         label = ""
         if "-" in version_str:
@@ -217,16 +219,16 @@ class WorkflowVersion:
             label=label,
         )
 
-    def bump_major(self) -> "WorkflowVersion":
+    def bump_major(self) -> WorkflowVersion:
         return WorkflowVersion(self.major + 1, 0, 0)
 
-    def bump_minor(self) -> "WorkflowVersion":
+    def bump_minor(self) -> WorkflowVersion:
         return WorkflowVersion(self.major, self.minor + 1, 0)
 
-    def bump_patch(self) -> "WorkflowVersion":
+    def bump_patch(self) -> WorkflowVersion:
         return WorkflowVersion(self.major, self.minor, self.patch + 1)
 
-    def __lt__(self, other: "WorkflowVersion") -> bool:
+    def __lt__(self, other: WorkflowVersion) -> bool:
         return (self.major, self.minor, self.patch) < (other.major, other.minor, other.patch)
 
 
@@ -259,7 +261,7 @@ class WorkflowSnapshot:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "WorkflowSnapshot":
+    def from_dict(cls, data: dict[str, Any]) -> WorkflowSnapshot:
         """Deserialize snapshot from storage."""
         return cls(
             id=data["id"],
@@ -271,13 +273,13 @@ class WorkflowSnapshot:
             metadata=data.get("metadata", {}),
         )
 
-    def diff(self, other: "WorkflowSnapshot") -> dict[str, Any]:
+    def diff(self, other: WorkflowSnapshot) -> dict[str, Any]:
         """
         Compare this snapshot with another.
 
         Returns a dict showing differences in parameters and workflow structure.
         """
-        diffs = {
+        diffs: dict[str, Any] = {
             "version_changed": str(self.version) != str(other.version),
             "hash_changed": self.workflow_hash != other.workflow_hash,
             "parameter_changes": {},
@@ -326,7 +328,7 @@ class SnapshotManager:
         storage_path: str | None = None,
         max_snapshots_per_workflow: int = 10,
         auto_snapshot: bool = True,
-    ):
+    ) -> None:
         """
         Initialize the snapshot manager.
 
@@ -352,7 +354,7 @@ class SnapshotManager:
         self._index: dict[str, list[str]] = {}  # workflow_id -> [snapshot_ids]
         self._load_index()
 
-    def _load_index(self):
+    def _load_index(self) -> None:
         """Load snapshot index from disk."""
         index_file = self.storage_path / "index.json"
         if index_file.exists():
@@ -365,7 +367,7 @@ class SnapshotManager:
         else:
             self._index = {}
 
-    def _save_index(self):
+    def _save_index(self) -> None:
         """Save snapshot index to disk."""
         index_file = self.storage_path / "index.json"
         try:
@@ -384,7 +386,7 @@ class SnapshotManager:
 
     def create_snapshot(
         self,
-        compiled: "CompiledWorkflow",
+        compiled: CompiledWorkflow,
         metadata: dict[str, Any] | None = None,
     ) -> WorkflowSnapshot:
         """
@@ -440,7 +442,7 @@ class SnapshotManager:
 
         return snapshot
 
-    def _save_snapshot(self, snapshot: WorkflowSnapshot):
+    def _save_snapshot(self, snapshot: WorkflowSnapshot) -> None:
         """Save a snapshot to disk."""
         snapshot_file = self.storage_path / f"{snapshot.id}.json"
         with open(snapshot_file, "w") as f:
@@ -459,7 +461,7 @@ class SnapshotManager:
             logger.warning(f"Failed to load snapshot {snapshot_id}: {e}")
             return None
 
-    def _enforce_retention(self, workflow_id: str):
+    def _enforce_retention(self, workflow_id: str) -> None:
         """Remove old snapshots beyond the retention limit."""
         snapshot_ids = self._index.get(workflow_id, [])
         if len(snapshot_ids) <= self.max_snapshots:
@@ -512,7 +514,7 @@ class SnapshotManager:
     def rollback(
         self,
         snapshot_id: str,
-        _compiler: Optional["WorkflowCompiler"] = None,
+        _compiler: WorkflowCompiler | None = None,
     ) -> CompiledWorkflow | None:
         """
         Rollback to a previous snapshot.
@@ -639,7 +641,7 @@ class WorkflowCache:
     Reduces compilation overhead for repeated requests.
     """
 
-    def __init__(self, max_size: int = 100, ttl_seconds: int = 300):
+    def __init__(self, max_size: int = 100, ttl_seconds: int = 300) -> None:
         self.max_size = max_size
         self.ttl_seconds = ttl_seconds
         self._cache: dict[str, tuple[CompiledWorkflow, float]] = {}
@@ -683,7 +685,7 @@ class WorkflowCache:
         params: dict[str, Any],
         preset: str | None,
         workflow: CompiledWorkflow,
-    ):
+    ) -> None:
         """Cache a compiled workflow."""
         key = self._make_key(template_id, params, preset)
 
@@ -698,7 +700,7 @@ class WorkflowCache:
         self._access_order.append(key)
         logger.debug(f"Cache set: {key}")
 
-    def invalidate(self, template_id: str | None = None):
+    def invalidate(self, template_id: str | None = None) -> None:
         """Invalidate cache entries."""
         if template_id:
             # Invalidate specific template
@@ -778,7 +780,7 @@ class DAGValidator:
     _cache_timestamp: float = 0.0
     _cache_ttl: float = 300.0  # 5 minutes
 
-    def __init__(self, comfyui_url: str | None = None):
+    def __init__(self, comfyui_url: str | None = None) -> None:
         """
         Initialize DAGValidator.
 
@@ -1002,7 +1004,7 @@ def validate_workflow_dag(workflow: dict[str, Any], comfyui_url: str | None = No
 # GENERATION PRESETS
 # =============================================================================
 
-GENERATION_PRESETS = {
+GENERATION_PRESETS: dict[str, dict[str, Any]] = {
     "draft": {
         "description": "Fast preview - lower quality, quick results",
         "steps": 12,
@@ -1083,10 +1085,10 @@ class WorkflowCompiler:
 
     def __init__(
         self,
-        available_checkpoints: list[str] = None,
+        available_checkpoints: list[str] | None = None,
         use_cache: bool = True,
         validate_dag: bool = True,
-    ):
+    ) -> None:
         self.available_checkpoints = available_checkpoints or []
         self.preferred_checkpoints = [
             "dreamshaper_8.safetensors",
@@ -1276,7 +1278,9 @@ class WorkflowCompiler:
             return "dreamshaper_8.safetensors"
         return value
 
-    def _inject_parameter(self, workflow: dict[str, Any], param_def: ParameterDef, value: Any):
+    def _inject_parameter(
+        self, workflow: dict[str, Any], param_def: ParameterDef, value: Any
+    ) -> None:
         """Inject a parameter value into the workflow."""
         node_id = param_def.node_id
         input_name = param_def.input_name
@@ -1327,7 +1331,7 @@ class WorkflowOptimizer:
     so users don't get OOM errors on their hardware.
     """
 
-    def __init__(self, available_vram_gb: float = 8.0):
+    def __init__(self, available_vram_gb: float = 8.0) -> None:
         self.available_vram_gb = available_vram_gb
 
     def optimize(
@@ -1340,7 +1344,7 @@ class WorkflowOptimizer:
             Tuple of (optimized_workflow, list_of_changes_made)
         """
         optimized = copy.deepcopy(workflow)
-        changes = []
+        changes: list[str] = []
 
         if estimated_vram_gb <= self.available_vram_gb:
             return optimized, changes
@@ -1856,8 +1860,8 @@ def create_upscale_template() -> WorkflowTemplate:
         workflow=workflow,
         parameters=parameters,
         presets={
-            "2x": {"width": 2048, "height": 2048},
-            "4x": {"width": 4096, "height": 4096},
+            "2x": PresetDef("2x", "2X", {"width": 2048, "height": 2048}),
+            "4x": PresetDef("4x", "4X", {"width": 4096, "height": 4096}),
         },
         min_vram_gb=4,
         tags=["upscale", "enhance", "resolution"],
@@ -2023,9 +2027,9 @@ def create_inpaint_template() -> WorkflowTemplate:
         workflow=workflow,
         parameters=parameters,
         presets={
-            "fill": {"denoise": 1.0, "steps": 25},
-            "blend": {"denoise": 0.7, "steps": 20},
-            "touch_up": {"denoise": 0.4, "steps": 15},
+            "fill": PresetDef("fill", "Fill", {"denoise": 1.0, "steps": 25}),
+            "blend": PresetDef("blend", "Blend", {"denoise": 0.7, "steps": 20}),
+            "touch_up": PresetDef("touch_up", "Touch Up", {"denoise": 0.4, "steps": 15}),
         },
         min_vram_gb=6,
         tags=["inpaint", "mask", "edit", "fill"],
@@ -2222,7 +2226,7 @@ def create_qwen_txt2img_template() -> WorkflowTemplate:
 
 def build_qwen_edit_workflow(
     prompt: str,
-    image_refs: "list[str] | tuple[str, ...]",
+    image_refs: list[str] | tuple[str, ...],
     negative: str = "",
     unet: str = "qwen_image_edit_2511_fp8mixed.safetensors",
     width: int = 1328,
@@ -2580,11 +2584,11 @@ class TemplateLibrary:
     This makes it easy to add new workflows without touching the UI.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._templates: dict[str, WorkflowTemplate] = {}
         self._load_builtin()
 
-    def _load_builtin(self):
+    def _load_builtin(self) -> None:
         """Load built-in templates."""
         templates = [
             create_txt2img_template(),
@@ -2611,11 +2615,11 @@ class TemplateLibrary:
         """List all generation presets."""
         return GENERATION_PRESETS.copy()
 
-    def add(self, template: WorkflowTemplate):
+    def add(self, template: WorkflowTemplate) -> None:
         """Add a custom template."""
         self._templates[template.id] = template
 
-    def get_for_intent(self, intent: str, styles: list[str] = None) -> WorkflowTemplate:
+    def get_for_intent(self, intent: str, styles: list[str] | None = None) -> WorkflowTemplate:
         """
         Get the best template for a given intent and styles.
 
@@ -2624,12 +2628,12 @@ class TemplateLibrary:
         """
         # Simple matching for now - can be enhanced with ML
         if intent in ["portrait", "character"] or intent in ["landscape", "architecture"]:
-            return self.get("txt2img_standard")
+            return self._templates["txt2img_standard"]
         elif "quality" in (styles or []) or "detailed" in (styles or []):
-            return self.get("txt2img_hires")
+            return self._templates["txt2img_hires"]
 
         # Default
-        return self.get("txt2img_standard")
+        return self._templates["txt2img_standard"]
 
 
 # =============================================================================
@@ -2641,7 +2645,7 @@ _library: TemplateLibrary | None = None
 _optimizer: WorkflowOptimizer | None = None
 
 
-def get_compiler(checkpoints: list[str] = None) -> WorkflowCompiler:
+def get_compiler(checkpoints: list[str] | None = None) -> WorkflowCompiler:
     """Get the workflow compiler."""
     global _compiler
     if _compiler is None:
@@ -2677,7 +2681,7 @@ def compile_workflow(
     negative: str = "",
     preset: str = "quality",
     template_id: str = "txt2img_standard",
-    **kwargs,
+    **kwargs: Any,
 ) -> CompiledWorkflow:
     """
     High-level workflow compilation.
@@ -2695,7 +2699,8 @@ def compile_workflow(
     template = library.get(template_id)
     if not template:
         template = library.get("txt2img_standard")
-
+    if template is None:
+        raise ValueError("Missing standard workflow template")
     params = {
         "prompt": prompt,
         "negative": negative or "ugly, blurry, low quality, distorted",

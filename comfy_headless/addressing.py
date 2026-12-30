@@ -37,6 +37,8 @@ contents drift constantly) and the output-node guard
 ``OUTPUT_NODE`` runs green and returns nothing.
 """
 
+from __future__ import annotations
+
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum
@@ -231,7 +233,7 @@ def match_types(received_type: Any, input_type: Any) -> TypeMatch:
 # "\." (and a literal backslash as "\\").
 
 
-def parse_field_path(path: "str | tuple[str, ...] | list[str]") -> tuple[str, ...]:
+def parse_field_path(path: str | tuple[str, ...] | list[str]) -> tuple[str, ...]:
     """
     Parse a dotted field path into typed segments.
 
@@ -244,13 +246,13 @@ def parse_field_path(path: "str | tuple[str, ...] | list[str]") -> tuple[str, ..
         GraphAddressError: If the path is empty or contains empty segments.
     """
     if isinstance(path, (tuple, list)):
-        segments = tuple(path)
-        if not segments or any(not isinstance(s, str) or not s for s in segments):
+        parts = tuple(path)
+        if not parts or any(not isinstance(s, str) or not s for s in parts):
             raise GraphAddressError(
                 f"Invalid field path segments: {path!r}",
                 suggestions=["Every segment must be a non-empty string"],
             )
-        return segments
+        return parts
 
     if not isinstance(path, str) or not path:
         raise GraphAddressError(
@@ -283,7 +285,7 @@ def parse_field_path(path: "str | tuple[str, ...] | list[str]") -> tuple[str, ..
     return tuple(segments)
 
 
-def join_field_path(segments: "tuple[str, ...] | list[str]") -> str:
+def join_field_path(segments: tuple[str, ...] | list[str]) -> str:
     """
     Flatten segments into the dotted inputs-dict key, escaping literal dots.
 
@@ -307,7 +309,7 @@ def _resolve_node(workflow: Mapping[str, Any], node_id: str) -> dict[str, Any]:
 def set_node_input(
     workflow: Mapping[str, Any],
     node_id: str,
-    path: "str | tuple[str, ...]",
+    path: str | tuple[str, ...],
     value: Any,
 ) -> None:
     """
@@ -332,7 +334,7 @@ def set_node_input(
 def get_node_input(
     workflow: Mapping[str, Any],
     node_id: str,
-    path: "str | tuple[str, ...]",
+    path: str | tuple[str, ...],
     default: Any = None,
 ) -> Any:
     """Read one (possibly dotted) input from an existing node."""
@@ -367,7 +369,7 @@ class DynamicCombo:
     """
 
     name: str
-    branches: Mapping[str, Mapping[str, "DynamicCombo | None"]]
+    branches: Mapping[str, Mapping[str, DynamicCombo | None]]
 
     @property
     def choices(self) -> tuple[str, ...]:
@@ -607,7 +609,7 @@ class GraphTypeChecker:
     dependency checker's job, not the type checker's.)
     """
 
-    def __init__(self, catalog: Mapping[str, Any]):
+    def __init__(self, catalog: Mapping[str, Any]) -> None:
         """
         Args:
             catalog: ``{class_type: {"inputs": {name: type}, "outputs": [...]}}``
@@ -640,7 +642,7 @@ class GraphTypeChecker:
                 source = workflow.get(source_id)
                 if not isinstance(source, dict):
                     continue
-                source_entry = self.catalog.get(source.get("class_type"))
+                source_entry = self.catalog.get(source.get("class_type", ""))
                 if not isinstance(source_entry, dict):
                     continue
                 outputs = source_entry.get("outputs", [])

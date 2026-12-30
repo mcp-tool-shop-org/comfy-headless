@@ -34,16 +34,18 @@ import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from websockets.asyncio.client import ClientConnection
 
 try:
     import websockets
-    from websockets.asyncio.client import ClientConnection
 
     WEBSOCKETS_AVAILABLE = True
 except ImportError:
     WEBSOCKETS_AVAILABLE = False
-    ClientConnection = None
+
 
 import contextlib
 
@@ -140,7 +142,7 @@ class ComfyWSClient:
         reconnect_delay: float = 1.0,
         *,
         max_message_size: int | None = None,
-    ):
+    ) -> None:
         if not WEBSOCKETS_AVAILABLE:
             raise ImportError("websockets package required. Install with: pip install websockets")
 
@@ -172,6 +174,7 @@ class ComfyWSClient:
 
         self._ws: ClientConnection | None = None
         self._connected = False
+        self._closing = False
         self._listeners: dict[str, list[ProgressCallback]] = {}
         self._message_task: asyncio.Task | None = None
 
@@ -180,7 +183,12 @@ class ComfyWSClient:
     @property
     def connected(self) -> bool:
         """Check if WebSocket is connected."""
-        return self._connected and self._ws is not None and not self._ws.closed
+        return (
+            self._connected
+            and self._ws is not None
+            and getattr(self._ws, "closed", False) is not True
+            and not isinstance(getattr(self._ws, "close_code", None), int)
+        )
 
     async def connect(self) -> bool:
         """
@@ -189,6 +197,14 @@ class ComfyWSClient:
         Returns:
             True if connected successfully
         """
+        if self.connected:
+            return True
+        self._closing = False
+        await self._open_socket()
+        self._message_task = asyncio.create_task(self._message_loop())
+        return True
+
+    async def _open_socket(self) -> None:
         url = f"{self.ws_url}?clientId={self.client_id}"
 
         for attempt in range(self.reconnect_attempts):
@@ -202,11 +218,8 @@ class ComfyWSClient:
                 )
                 self._connected = True
 
-                # Start message handler
-                self._message_task = asyncio.create_task(self._message_loop())
-
                 logger.info("WebSocket connected", extra={"client_id": self.client_id[:8]})
-                return True
+                return
 
             except Exception as e:
                 delay = self.reconnect_delay * (2**attempt)
@@ -221,8 +234,9 @@ class ComfyWSClient:
             message="Failed to connect to ComfyUI WebSocket", url=self.ws_url
         )
 
-    async def disconnect(self):
+    async def disconnect(self) -> None:
         """Disconnect from WebSocket."""
+        self._closing = True
         if self._message_task:
             self._message_task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
@@ -234,32 +248,52 @@ class ComfyWSClient:
             self._ws = None
 
         self._connected = False
+        await self._end_waits()
         logger.debug("WebSocket disconnected")
 
-    async def __aenter__(self):
+    async def __aenter__(self) -> ComfyWSClient:
         """Async context manager entry."""
         await self.connect()
         return self
 
-    async def __aexit__(self, exc_type, exc_val, exc_tb):
+    async def __aexit__(
+        self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: object
+    ) -> None:
         """Async context manager exit."""
         await self.disconnect()
 
-    async def _message_loop(self):
-        """Background task to process incoming messages."""
-        try:
-            async for message in self._ws:
-                await self._handle_message(message)
-        except websockets.ConnectionClosed:
-            logger.warning("WebSocket connection closed")
-            self._connected = False
-        except asyncio.CancelledError:
-            pass
-        except Exception as e:
-            logger.error(f"WebSocket error: {e}")
-            self._connected = False
+    async def _end_waits(self) -> None:
+        for key, callbacks in list(self._listeners.items()):
+            if key and callbacks:
+                await self._notify_listeners(key, WSProgress(prompt_id=key, status="error"))
 
-    async def _handle_message(self, message: bytes | str):
+    async def _message_loop(self) -> None:
+        """One reader owns reconnection, including clean EOF between progress events."""
+        for attempt in range(self.reconnect_attempts + 1):
+            socket = self._ws
+            if socket is None:
+                break
+            try:
+                async for message in socket:
+                    await self._handle_message(message)
+            except Exception as exc:
+                logger.warning("WebSocket disconnected: %s", exc)
+            finally:
+                self._connected = False
+            if (
+                self._closing
+                or not any(self._listeners.values())
+                or attempt == self.reconnect_attempts
+            ):
+                break
+            await asyncio.sleep(self.reconnect_delay * 2**attempt)
+            try:
+                await self._open_socket()
+            except ComfyUIConnectionError:
+                break
+        await self._end_waits()
+
+    async def _handle_message(self, message: bytes | str) -> None:
         """Process a WebSocket message."""
         # Handle binary preview images
         if isinstance(message, bytes):
@@ -291,11 +325,15 @@ class ComfyWSClient:
             )
             return
 
+        if not isinstance(data, dict) or not isinstance(data.get("data", {}), dict):
+            return
         msg_type = data.get("type", "")
         msg_data = data.get("data", {})
 
         # Extract prompt_id
-        prompt_id = msg_data.get("prompt_id", "")
+        prompt_id = msg_data.get("prompt_id") or ""
+        if not isinstance(prompt_id, str):
+            return
 
         if msg_type == WSMessageType.STATUS:
             # Queue status update
@@ -370,7 +408,7 @@ class ComfyWSClient:
             )
             await self._notify_listeners(prompt_id, progress)
 
-    def add_listener(self, prompt_id: str, callback: ProgressCallback):
+    def add_listener(self, prompt_id: str, callback: ProgressCallback) -> None:
         """
         Add a progress listener for a prompt.
 
@@ -389,12 +427,12 @@ class ComfyWSClient:
 
         self._listeners[prompt_id].append(callback)
 
-    def remove_listener(self, prompt_id: str, callback: ProgressCallback):
+    def remove_listener(self, prompt_id: str, callback: ProgressCallback) -> None:
         """Remove a progress listener."""
         if prompt_id in self._listeners:
             self._listeners[prompt_id] = [cb for cb in self._listeners[prompt_id] if cb != callback]
 
-    async def _notify_listeners(self, prompt_id: str, progress: WSProgress):
+    async def _notify_listeners(self, prompt_id: str, progress: WSProgress) -> None:
         """Notify all listeners for a prompt."""
         if prompt_id in self._listeners:
             for callback in self._listeners[prompt_id]:
@@ -435,7 +473,11 @@ class ComfyWSClient:
             response.raise_for_status()
             data = response.json()
 
-        prompt_id = data.get("prompt_id")
+        prompt_id = data.get("prompt_id") if isinstance(data, dict) else None
+        if not isinstance(prompt_id, str) or not prompt_id.strip():
+            raise ComfyUIConnectionError(
+                message="Queue response missing prompt_id", url=self.ws_url
+            )
         logger.info("Queued prompt", extra={"prompt_id": prompt_id[:8]})
         return prompt_id
 
@@ -456,11 +498,11 @@ class ComfyWSClient:
         Returns:
             Final progress state
         """
-        timeout = timeout or settings.generation.generation_timeout
+        timeout = settings.generation.generation_timeout if timeout is None else timeout
         completed = asyncio.Event()
         final_progress: WSProgress = WSProgress(prompt_id=prompt_id)
 
-        async def handler(progress: WSProgress):
+        async def handler(progress: WSProgress) -> None:
             nonlocal final_progress
             final_progress = progress
 
@@ -497,7 +539,8 @@ class ComfyWSClient:
                 timeout=settings.comfyui.timeout_read,
             )
             response.raise_for_status()
-            return response.json()
+            payload: dict[str, Any] = response.json()
+            return payload
 
     async def get_image(
         self,
