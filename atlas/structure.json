@@ -17,20 +17,28 @@
           "path": ".github/ISSUE_TEMPLATE/feature_request.yml"
         },
         {
-          "hash": "db081001b14aa632a4cc4904b2b38e8269d89203ff57530474b60fabd1c510ad",
+          "hash": "8075ea12ff354031fc22ec2106e7cb1b4bd5ee665ca610ecf9f44b894507989f",
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "7738b4039432a0b920131737c01ad7830a21d7565e9a85ccb5466366edf56851",
+          "hash": "2ba44e72e21fbf597bf43c22ad3fb0307e5312c4aa08350e3dd34c9d23424b82",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "366369cfe5b2c95aeb6ea8ae1478c088162a20ebde59982cc5f7e645e559401c",
+          "hash": "4a1066b4e0d97d14bc37c844d2435d77a7dbf54917668e87faae3b92464dc60b",
+          "path": ".github/workflows/codeql.yml"
+        },
+        {
+          "hash": "2f558dbcf31ca1ca2bb90c6f3ef0fcb35a52dd853afeb8fd68b47b6d4ec6e70c",
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "9d977afc62d138f99d8f80e0b2a5f5a9d723c0bb6cf5c3dc0acb8776759564d9",
+          "hash": "7c8d866ba2a983327f7d311cdd03408a8be596feb2f6c5d8b1b622a1663ed4ad",
           "path": ".github/workflows/publish.yml"
+        },
+        {
+          "hash": "85319a681e28bd92e37e1efed0671f2ac5ba05e022f440695d60aa559c874230",
+          "path": ".github/workflows/scorecard.yml"
         }
       ],
       "globs": [
@@ -79,21 +87,17 @@
         {
           "failurePaths": [
             {
-              "kind": "except",
-              "line": 188
+              "in": "__getattr__",
+              "kind": "raise",
+              "line": 433
             },
             {
               "in": "__getattr__",
               "kind": "raise",
-              "line": 436
-            },
-            {
-              "in": "__getattr__",
-              "kind": "raise",
-              "line": 461
+              "line": 448
             }
           ],
-          "hash": "6c2700b9b536cbf113019740d2b4b6f59c2480b14501ac3e8f41112f11678ff2",
+          "hash": "e160dee860c416a79fad0fde3d4b8c55e5cfe34976042332f4f2c2cb5258a77e",
           "importOrder": [
             "comfy_headless/config.py",
             "comfy_headless/exceptions.py",
@@ -153,7 +157,7 @@
             {
               "calls": [
                 {
-                  "line": 434,
+                  "line": 431,
                   "name": "get",
                   "target": {
                     "file": "comfy_headless/feature_flags.py"
@@ -161,7 +165,7 @@
                 },
                 {
                   "branch": "not FEATURES.get(feature, False)",
-                  "line": 435,
+                  "line": 432,
                   "name": "get_install_hint",
                   "target": {
                     "file": "comfy_headless/feature_flags.py"
@@ -185,10 +189,10 @@
             {
               "in": "main",
               "kind": "except",
-              "line": 46
+              "line": 48
             }
           ],
-          "hash": "7f3dacd328dd6bdd11691af7dfbe20bb46da3882d38166d109f44c2b2a3445cd",
+          "hash": "d1892b613d7f91fd3a6fd3dc12aac13d1c230d58d50158e3f9384127e6b20b93",
           "importsFiles": [
             "comfy_headless/__init__.py",
             "comfy_headless/config.py",
@@ -199,42 +203,42 @@
             {
               "calls": [
                 {
-                  "line": 38,
+                  "line": 40,
                   "name": "items",
                   "target": {
                     "file": "comfy_headless/feature_flags.py"
                   }
                 },
                 {
-                  "line": 64,
+                  "line": 66,
                   "name": "list_available_features",
                   "target": {
                     "file": "comfy_headless/feature_flags.py"
                   }
                 },
                 {
-                  "line": 66,
+                  "line": 68,
                   "name": "list_missing_features",
                   "target": {
                     "file": "comfy_headless/feature_flags.py"
                   }
                 },
                 {
-                  "line": 76,
+                  "line": 78,
                   "name": "get",
                   "target": {
                     "file": "comfy_headless/feature_flags.py"
                   }
                 },
                 {
-                  "line": 78,
+                  "line": 80,
                   "name": "get_install_hint",
                   "target": {
                     "file": "comfy_headless/feature_flags.py"
                   }
                 },
                 {
-                  "line": 97,
+                  "line": 99,
                   "name": "launch",
                   "target": {
                     "file": "comfy_headless/__init__.py"
@@ -250,7 +254,7 @@
         },
         {
           "constantOnly": true,
-          "hash": "86a7e283b465e722629f6db17d3dfbe90dce81aec1cf537c38efbb7f2562a2a0",
+          "hash": "38013f89b0c5feb7a680ef257b71bdadd7663d867e8b74bf02e18d1f2383d058",
           "path": "comfy_headless/_version.py"
         },
         {
@@ -269,70 +273,70 @@
             {
               "in": "parse_field_path",
               "kind": "raise",
-              "line": 249
+              "line": 251
             },
             {
               "in": "parse_field_path",
               "kind": "raise",
-              "line": 256
+              "line": 258
             },
             {
               "in": "parse_field_path",
               "kind": "raise",
-              "line": 275
+              "line": 277
             },
             {
               "in": "parse_field_path",
               "kind": "raise",
-              "line": 279
+              "line": 281
             },
             {
               "in": "_resolve_node",
               "kind": "raise",
-              "line": 299
+              "line": 301
             },
             {
               "in": "set_node_input",
               "kind": "raise",
-              "line": 325
+              "line": 327
             },
             {
               "in": "build",
               "kind": "raise",
-              "line": 403
+              "line": 405
             },
             {
               "in": "_check_active",
               "kind": "raise",
-              "line": 442
+              "line": 444
             },
             {
               "in": "_check_active",
               "kind": "raise",
-              "line": 464
+              "line": 466
             },
             {
               "in": "_check_active",
               "kind": "raise",
-              "line": 472
+              "line": 474
             },
             {
               "in": "_check_active",
               "kind": "raise",
-              "line": 479
+              "line": 481
             },
             {
               "in": "_check_active",
               "kind": "raise",
-              "line": 486
+              "line": 488
             },
             {
               "in": "require_output_node",
               "kind": "raise",
-              "line": 751
+              "line": 753
             }
           ],
-          "hash": "1f31b7a7d32b97cea92ef092670dd1d5126629fa2c71ca703d6842daecb4db2c",
+          "hash": "864140e32c86921f218a321d79f1e10cc4e7075cb1e4529d4b82598beedacb5f",
           "importsFiles": [
             "comfy_headless/exceptions.py",
             "comfy_headless/logging_config.py"
@@ -378,16 +382,6 @@
             {
               "in": "__init__",
               "kind": "except",
-              "line": 93
-            },
-            {
-              "in": "__init__",
-              "kind": "raise",
-              "line": 95
-            },
-            {
-              "in": "__init__",
-              "kind": "except",
               "line": 96
             },
             {
@@ -396,14 +390,19 @@
               "line": 98
             },
             {
-              "in": "cleanup",
+              "in": "__init__",
               "kind": "except",
-              "line": 168
+              "line": 99
+            },
+            {
+              "in": "__init__",
+              "kind": "raise",
+              "line": 101
             },
             {
               "in": "cleanup",
               "kind": "except",
-              "line": 182
+              "line": 171
             },
             {
               "in": "cleanup",
@@ -413,37 +412,32 @@
             {
               "in": "cleanup",
               "kind": "except",
-              "line": 189
+              "line": 188
             },
             {
               "in": "cleanup",
               "kind": "except",
-              "line": 191
+              "line": 192
             },
             {
               "in": "cleanup",
               "kind": "except",
-              "line": 193
+              "line": 194
+            },
+            {
+              "in": "cleanup",
+              "kind": "except",
+              "line": 196
             },
             {
               "in": "get_total_size",
               "kind": "except",
-              "line": 222
+              "line": 225
             },
             {
               "in": "cleanup_temp_files",
               "kind": "except",
-              "line": 290
-            },
-            {
-              "in": "cleanup_temp_files",
-              "kind": "except",
-              "line": 293
-            },
-            {
-              "in": "cleanup_temp_files",
-              "kind": "except",
-              "line": 296
+              "line": 295
             },
             {
               "in": "cleanup_temp_files",
@@ -453,25 +447,40 @@
             {
               "in": "cleanup_temp_files",
               "kind": "except",
-              "line": 300
+              "line": 301
+            },
+            {
+              "in": "cleanup_temp_files",
+              "kind": "except",
+              "line": 303
+            },
+            {
+              "in": "cleanup_temp_files",
+              "kind": "except",
+              "line": 305
             },
             {
               "in": "cleanup_all",
               "kind": "except",
-              "line": 322
+              "line": 327
+            },
+            {
+              "in": "shutdown_handler",
+              "kind": "raise",
+              "line": 340
             },
             {
               "in": "register_shutdown_handlers",
               "kind": "except",
-              "line": 344
+              "line": 350
             },
             {
               "in": "run",
               "kind": "except",
-              "line": 380
+              "line": 386
             }
           ],
-          "hash": "716ad6def31318fbeab26e31588c2d9c83d5f549536e3a52fc0721732177f816",
+          "hash": "2a59fb609f8c1f8ee496e821c22c1968081ef86c4ffce4f7bdb8724c30b8b09f",
           "importsFiles": [
             "comfy_headless/config.py",
             "comfy_headless/logging_config.py"
@@ -481,389 +490,422 @@
         {
           "failurePaths": [
             {
-              "in": "_safe_json_parse",
-              "kind": "except",
-              "line": 62
-            },
-            {
-              "in": "_safe_json_parse",
+              "in": "_request",
               "kind": "raise",
-              "line": 67
+              "line": 186
             },
             {
-              "in": "_normalize_upload_subfolder",
+              "in": "_request",
+              "kind": "except",
+              "line": 196
+            },
+            {
+              "in": "_request",
+              "kind": "raise",
+              "line": 198
+            },
+            {
+              "in": "_request",
+              "kind": "except",
+              "line": 203
+            },
+            {
+              "in": "_request",
               "kind": "raise",
               "line": 205
             },
             {
-              "in": "_resolve_upload_payload",
-              "kind": "except",
-              "line": 239
-            },
-            {
-              "in": "_resolve_upload_payload",
-              "kind": "raise",
-              "line": 240
-            },
-            {
-              "in": "_resolve_upload_payload",
-              "kind": "raise",
-              "line": 249
-            },
-            {
-              "in": "_normalize_original_ref",
-              "kind": "raise",
-              "line": 275
-            },
-            {
-              "in": "_normalize_original_ref",
-              "kind": "raise",
-              "line": 281
-            },
-            {
-              "in": "_request",
-              "kind": "raise",
-              "line": 427
-            },
-            {
               "in": "_request",
               "kind": "except",
-              "line": 436
+              "line": 208
             },
             {
               "in": "_request",
               "kind": "raise",
-              "line": 438
-            },
-            {
-              "in": "_request",
-              "kind": "except",
-              "line": 443
-            },
-            {
-              "in": "_request",
-              "kind": "raise",
-              "line": 445
-            },
-            {
-              "in": "_request",
-              "kind": "except",
-              "line": 448
-            },
-            {
-              "in": "_request",
-              "kind": "raise",
-              "line": 450
+              "line": 210
             },
             {
               "in": "is_online",
               "kind": "except",
-              "line": 482
+              "line": 243
             },
             {
               "in": "get_system_stats",
               "kind": "except",
-              "line": 496
+              "line": 257
             },
             {
               "in": "get_system_stats",
               "kind": "except",
-              "line": 499
+              "line": 260
             },
             {
               "in": "get_vram_gb",
               "kind": "except",
-              "line": 524
+              "line": 285
             },
             {
               "in": "get_free_vram_gb",
               "kind": "except",
-              "line": 546
+              "line": 307
             },
             {
               "in": "ensure_online",
               "kind": "raise",
-              "line": 558
+              "line": 319
             },
             {
               "in": "check_vram_available",
               "kind": "raise",
-              "line": 588
+              "line": 349
             },
             {
               "in": "recommend_video_preset",
               "kind": "except",
-              "line": 738
-            },
-            {
-              "in": "_get_object_info",
-              "kind": "except",
-              "line": 779
-            },
-            {
-              "in": "_get_object_info",
-              "kind": "except",
-              "line": 782
-            },
-            {
-              "in": "get_all_installed_nodes",
-              "kind": "except",
-              "line": 824
-            },
-            {
-              "in": "get_all_installed_nodes",
-              "kind": "except",
-              "line": 827
-            },
-            {
-              "in": "require_workflow_dependencies",
-              "kind": "raise",
-              "line": 913
-            },
-            {
-              "in": "check_workflow_types",
-              "kind": "except",
-              "line": 938
-            },
-            {
-              "in": "check_workflow_types",
-              "kind": "except",
-              "line": 940
+              "line": 499
             },
             {
               "in": "get_queue",
               "kind": "except",
-              "line": 978
+              "line": 523
             },
             {
               "in": "get_queue",
               "kind": "except",
-              "line": 981
+              "line": 526
             },
             {
               "in": "get_history",
               "kind": "except",
-              "line": 992
+              "line": 537
             },
             {
               "in": "get_history",
               "kind": "except",
-              "line": 995
+              "line": 540
             },
             {
               "in": "cancel_current",
               "kind": "except",
-              "line": 1006
+              "line": 551
             },
             {
               "in": "clear_queue",
               "kind": "except",
-              "line": 1017
+              "line": 562
             },
             {
               "in": "queue_prompt",
               "kind": "except",
-              "line": 1073
+              "line": 618
             },
             {
               "in": "queue_prompt",
               "kind": "raise",
-              "line": 1074
+              "line": 619
             },
             {
               "in": "queue_prompt",
               "kind": "except",
-              "line": 1075
+              "line": 620
             },
             {
               "in": "wait_for_completion",
               "kind": "except",
-              "line": 1192
-            },
-            {
-              "in": "_upload_asset",
-              "kind": "raise",
-              "line": 1241
-            },
-            {
-              "in": "_upload_asset",
-              "kind": "raise",
-              "line": 1255
-            },
-            {
-              "in": "_upload_asset",
-              "kind": "raise",
-              "line": 1260
-            },
-            {
-              "in": "_upload_asset",
-              "kind": "raise",
-              "line": 1305
-            },
-            {
-              "in": "_upload_asset",
-              "kind": "except",
-              "line": 1317
-            },
-            {
-              "in": "_upload_asset",
-              "kind": "raise",
-              "line": 1318
-            },
-            {
-              "in": "_upload_asset",
-              "kind": "raise",
-              "line": 1329
-            },
-            {
-              "in": "_upload_asset",
-              "kind": "raise",
-              "line": 1345
-            },
-            {
-              "in": "get_image",
-              "kind": "except",
-              "line": 1542
-            },
-            {
-              "in": "get_video",
-              "kind": "except",
-              "line": 1556
-            },
-            {
-              "in": "get_file",
-              "kind": "except",
-              "line": 1578
-            },
-            {
-              "in": "generate_image",
-              "kind": "except",
-              "line": 1808
-            },
-            {
-              "in": "generate_image",
-              "kind": "except",
-              "line": 1840
-            },
-            {
-              "in": "generate_batch",
-              "kind": "except",
-              "line": 2006
-            },
-            {
-              "in": "generate_video",
-              "kind": "except",
-              "line": 2104
-            },
-            {
-              "in": "generate_video",
-              "kind": "except",
-              "line": 2145
-            },
-            {
-              "in": "_resolve_input_ref",
-              "kind": "raise",
-              "line": 2237
-            },
-            {
-              "in": "_resolve_input_ref",
-              "kind": "except",
-              "line": 2248
-            },
-            {
-              "in": "_resolve_input_ref",
-              "kind": "raise",
-              "line": 2254
-            },
-            {
-              "in": "generate_3d",
-              "kind": "except",
-              "line": 2394
-            },
-            {
-              "in": "generate_3d",
-              "kind": "except",
-              "line": 2401
-            },
-            {
-              "in": "generate_audio",
-              "kind": "except",
-              "line": 2471
-            },
-            {
-              "in": "generate_audio",
-              "kind": "except",
-              "line": 2479
-            },
-            {
-              "in": "separate_audio",
-              "kind": "except",
-              "line": 2545
-            },
-            {
-              "in": "separate_audio",
-              "kind": "except",
-              "line": 2552
-            },
-            {
-              "in": "run_inference",
-              "kind": "except",
-              "line": 2627
-            },
-            {
-              "in": "run_inference",
-              "kind": "except",
-              "line": 2636
-            },
-            {
-              "in": "edit_image",
-              "kind": "except",
-              "line": 2705
-            },
-            {
-              "in": "edit_image",
-              "kind": "except",
-              "line": 2713
-            },
-            {
-              "in": "rerun_from_png",
-              "kind": "except",
-              "line": 2781
-            },
-            {
-              "in": "rerun_from_png",
-              "kind": "except",
-              "line": 2789
+              "line": 719
             }
           ],
-          "hash": "bf692d96fbf428d8a51afbebbf58b6924da52a1d0f55df70e8f47aa756ff7287",
-          "importOrder": [
+          "hash": "ca1017f72ef372ccc03b83ff43926467f21a940c4678d6e91dbffb5e087b6d5a",
+          "importsFiles": [
+            "comfy_headless/client_assets.py",
+            "comfy_headless/client_generation.py",
             "comfy_headless/config.py",
             "comfy_headless/exceptions.py",
             "comfy_headless/logging_config.py",
             "comfy_headless/retry.py",
+            "comfy_headless/video.py"
+          ],
+          "path": "comfy_headless/client.py"
+        },
+        {
+          "failurePaths": [
+            {
+              "in": "_safe_json_parse",
+              "kind": "except",
+              "line": 57
+            },
+            {
+              "in": "_safe_json_parse",
+              "kind": "raise",
+              "line": 62
+            },
+            {
+              "in": "_normalize_upload_subfolder",
+              "kind": "raise",
+              "line": 200
+            },
+            {
+              "in": "_resolve_upload_payload",
+              "kind": "except",
+              "line": 234
+            },
+            {
+              "in": "_resolve_upload_payload",
+              "kind": "raise",
+              "line": 235
+            },
+            {
+              "in": "_resolve_upload_payload",
+              "kind": "raise",
+              "line": 244
+            },
+            {
+              "in": "_normalize_original_ref",
+              "kind": "raise",
+              "line": 270
+            },
+            {
+              "in": "_normalize_original_ref",
+              "kind": "raise",
+              "line": 276
+            },
+            {
+              "in": "_get_object_info",
+              "kind": "except",
+              "line": 326
+            },
+            {
+              "in": "_get_object_info",
+              "kind": "except",
+              "line": 329
+            },
+            {
+              "in": "get_all_installed_nodes",
+              "kind": "except",
+              "line": 371
+            },
+            {
+              "in": "get_all_installed_nodes",
+              "kind": "except",
+              "line": 374
+            },
+            {
+              "in": "require_workflow_dependencies",
+              "kind": "raise",
+              "line": 460
+            },
+            {
+              "in": "check_workflow_types",
+              "kind": "except",
+              "line": 485
+            },
+            {
+              "in": "check_workflow_types",
+              "kind": "except",
+              "line": 487
+            },
+            {
+              "in": "_upload_asset",
+              "kind": "raise",
+              "line": 554
+            },
+            {
+              "in": "_upload_asset",
+              "kind": "raise",
+              "line": 568
+            },
+            {
+              "in": "_upload_asset",
+              "kind": "raise",
+              "line": 573
+            },
+            {
+              "in": "_upload_asset",
+              "kind": "raise",
+              "line": 618
+            },
+            {
+              "in": "_upload_asset",
+              "kind": "except",
+              "line": 630
+            },
+            {
+              "in": "_upload_asset",
+              "kind": "raise",
+              "line": 631
+            },
+            {
+              "in": "_upload_asset",
+              "kind": "raise",
+              "line": 642
+            },
+            {
+              "in": "_upload_asset",
+              "kind": "raise",
+              "line": 658
+            },
+            {
+              "in": "get_image",
+              "kind": "except",
+              "line": 855
+            },
+            {
+              "in": "get_video",
+              "kind": "except",
+              "line": 869
+            },
+            {
+              "in": "get_file",
+              "kind": "except",
+              "line": 891
+            }
+          ],
+          "hash": "a21f82464258c66a4560f24b51a136a30dc1f44d877aac5d6fef0183ceada3ad",
+          "importOrder": [
+            "comfy_headless/config.py",
+            "comfy_headless/exceptions.py",
+            "comfy_headless/logging_config.py",
             "comfy_headless/video.py",
+            "comfy_headless/addressing.py"
+          ],
+          "importsFiles": [
             "comfy_headless/addressing.py",
+            "comfy_headless/config.py",
+            "comfy_headless/exceptions.py",
+            "comfy_headless/logging_config.py",
+            "comfy_headless/video.py"
+          ],
+          "path": "comfy_headless/client_assets.py"
+        },
+        {
+          "failurePaths": [
+            {
+              "in": "_build_image_generation_workflow",
+              "kind": "except",
+              "line": 274
+            },
+            {
+              "in": "generate_image",
+              "kind": "except",
+              "line": 350
+            },
+            {
+              "in": "generate_batch",
+              "kind": "except",
+              "line": 497
+            },
+            {
+              "in": "_build_video_generation_workflow",
+              "kind": "except",
+              "line": 578
+            },
+            {
+              "in": "generate_video",
+              "kind": "except",
+              "line": 661
+            },
+            {
+              "in": "_resolve_input_ref",
+              "kind": "raise",
+              "line": 724
+            },
+            {
+              "in": "_resolve_input_ref",
+              "kind": "except",
+              "line": 735
+            },
+            {
+              "in": "_resolve_input_ref",
+              "kind": "raise",
+              "line": 741
+            },
+            {
+              "in": "generate_3d",
+              "kind": "except",
+              "line": 881
+            },
+            {
+              "in": "generate_3d",
+              "kind": "except",
+              "line": 888
+            },
+            {
+              "in": "generate_audio",
+              "kind": "except",
+              "line": 958
+            },
+            {
+              "in": "generate_audio",
+              "kind": "except",
+              "line": 966
+            },
+            {
+              "in": "separate_audio",
+              "kind": "except",
+              "line": 1032
+            },
+            {
+              "in": "separate_audio",
+              "kind": "except",
+              "line": 1039
+            },
+            {
+              "in": "run_inference",
+              "kind": "except",
+              "line": 1114
+            },
+            {
+              "in": "run_inference",
+              "kind": "except",
+              "line": 1123
+            },
+            {
+              "in": "edit_image",
+              "kind": "except",
+              "line": 1192
+            },
+            {
+              "in": "edit_image",
+              "kind": "except",
+              "line": 1200
+            },
+            {
+              "in": "rerun_from_png",
+              "kind": "except",
+              "line": 1268
+            },
+            {
+              "in": "rerun_from_png",
+              "kind": "except",
+              "line": 1276
+            }
+          ],
+          "hash": "34653cbb50b65d29c6ac86c9c8f57197151c5556eff625017a0a7b16b381a256",
+          "importOrder": [
+            "comfy_headless/client_assets.py",
+            "comfy_headless/config.py",
+            "comfy_headless/exceptions.py",
+            "comfy_headless/logging_config.py",
             "comfy_headless/workflows.py",
+            "comfy_headless/video.py",
             "comfy_headless/three_d.py",
             "comfy_headless/audio.py",
             "comfy_headless/inference.py",
             "comfy_headless/metadata.py"
           ],
           "importsFiles": [
-            "comfy_headless/addressing.py",
             "comfy_headless/audio.py",
+            "comfy_headless/client_assets.py",
             "comfy_headless/config.py",
             "comfy_headless/exceptions.py",
             "comfy_headless/inference.py",
             "comfy_headless/logging_config.py",
             "comfy_headless/metadata.py",
-            "comfy_headless/retry.py",
             "comfy_headless/three_d.py",
             "comfy_headless/video.py",
             "comfy_headless/workflows.py"
           ],
-          "path": "comfy_headless/client.py"
+          "path": "comfy_headless/client_generation.py"
         },
         {
           "exports": [
@@ -875,10 +917,10 @@
           "failurePaths": [
             {
               "kind": "except",
-              "line": 50
+              "line": 51
             }
           ],
-          "hash": "07d423f6c3d9d1e5652577fd3b0ebe6bec947b1918fbb9b734df8803133a2672",
+          "hash": "78fd0769695736cd13de531a6f307e3d48600316e169d8b53822041ff8aaad51",
           "importsFiles": [
             "comfy_headless/_version.py"
           ],
@@ -895,25 +937,25 @@
             {
               "in": "_get_verbosity",
               "kind": "except",
-              "line": 126
+              "line": 129
             },
             {
               "in": "value",
               "kind": "raise",
-              "line": 1025
+              "line": 1032
             },
             {
               "in": "from_exception",
               "kind": "except",
-              "line": 1081
+              "line": 1088
             },
             {
               "in": "from_exception",
               "kind": "except",
-              "line": 1083
+              "line": 1090
             }
           ],
-          "hash": "d09d6473842ad108428608327d83ddace955fac4d5995a896fd63aeee3bc67cf",
+          "hash": "271e312861a000d3c13dca8b4352b862c2a08e61038e5c19cbfa18d38503c2ed",
           "path": "comfy_headless/exceptions.py"
         },
         {
@@ -931,45 +973,45 @@
             {
               "in": "_detect_features",
               "kind": "except",
-              "line": 95
+              "line": 97
             },
             {
               "in": "_detect_features",
               "kind": "except",
-              "line": 104
+              "line": 106
             },
             {
               "in": "_detect_features",
               "kind": "except",
-              "line": 113
+              "line": 115
             },
             {
               "in": "_detect_features",
               "kind": "except",
-              "line": 122
+              "line": 124
             },
             {
               "in": "_detect_features",
               "kind": "except",
-              "line": 132
+              "line": 134
             },
             {
               "in": "_detect_features",
               "kind": "except",
-              "line": 141
+              "line": 143
             },
             {
               "in": "wrapper",
               "kind": "raise",
-              "line": 236
+              "line": 238
             },
             {
               "in": "ensure_feature",
               "kind": "raise",
-              "line": 268
+              "line": 270
             }
           ],
-          "hash": "e9e5cee59fd543f96fb4a8e898bbe8616b6757e89f4439ab1ebd79c7ca856a6b",
+          "hash": "840047fd247b13c277d65d66f013780afda526b14db7bd63ee8eaf0f660da193",
           "path": "comfy_headless/feature_flags.py",
           "sequences": []
         },
@@ -990,85 +1032,85 @@
             {
               "in": "check_comfyui_health",
               "kind": "except",
-              "line": 164
+              "line": 166
             },
             {
               "in": "check_comfyui_health",
               "kind": "except",
-              "line": 168
+              "line": 170
             },
             {
               "in": "check_comfyui_health",
               "kind": "except",
-              "line": 174
+              "line": 176
             },
             {
               "in": "check_ollama_health",
               "kind": "except",
-              "line": 223
+              "line": 225
             },
             {
               "in": "check_ollama_health",
               "kind": "except",
-              "line": 229
+              "line": 231
             },
             {
               "in": "check_ollama_health",
               "kind": "except",
-              "line": 235
+              "line": 237
             },
             {
               "in": "check_disk_space",
               "kind": "except",
-              "line": 272
+              "line": 274
             },
             {
               "in": "check_memory",
               "kind": "except",
-              "line": 309
+              "line": 311
             },
             {
               "in": "check_memory",
               "kind": "except",
-              "line": 313
+              "line": 315
             },
             {
               "in": "check_temp_files",
               "kind": "except",
-              "line": 345
+              "line": 347
             },
             {
               "in": "check_circuit_breakers",
               "kind": "except",
-              "line": 369
+              "line": 371
             },
             {
               "in": "attempt_recovery",
               "kind": "except",
-              "line": 462
+              "line": 464
             },
             {
               "in": "attempt_recovery",
               "kind": "except",
-              "line": 469
+              "line": 471
             },
             {
               "in": "_cleanup_temp_files",
               "kind": "except",
-              "line": 493
+              "line": 495
             },
             {
               "in": "_reset_circuits",
               "kind": "except",
-              "line": 505
+              "line": 507
             },
             {
               "in": "_monitor_loop",
               "kind": "except",
-              "line": 584
+              "line": 586
             }
           ],
-          "hash": "993f558895df091e6a5d194942744e2e00432952dba5f0891b941591f107899e",
+          "hash": "f33a6d58a100d9ed3b71cff5e05cb856a2ac5d20d42511f498c8a4eabe568834",
           "importsFiles": [
             "comfy_headless/config.py",
             "comfy_headless/logging_config.py",
@@ -1093,10 +1135,10 @@
             {
               "in": "_get_default_level",
               "kind": "except",
-              "line": 80
+              "line": 82
             }
           ],
-          "hash": "0144f9d86ab4ff1023b6b01d713fa56920029f84763517c755e0692c4d07738f",
+          "hash": "427a037aa1688eddbe88d7abfdda8ed2c13d0f9047b9142e0e3680e1f362404d",
           "importsFiles": [
             "comfy_headless/logging_config.py"
           ],
@@ -1111,26 +1153,21 @@
           "failurePaths": [
             {
               "kind": "except",
-              "line": 59
+              "line": 61
             },
             {
               "kind": "except",
-              "line": 68
+              "line": 70
             },
             {
               "in": "client",
               "kind": "raise",
-              "line": 140
+              "line": 141
             },
             {
               "in": "_request",
               "kind": "except",
-              "line": 172
-            },
-            {
-              "in": "_request",
-              "kind": "raise",
-              "line": 179
+              "line": 176
             },
             {
               "in": "_request",
@@ -1138,22 +1175,32 @@
               "line": 183
             },
             {
+              "in": "_request",
+              "kind": "raise",
+              "line": 187
+            },
+            {
               "in": "__init__",
               "kind": "raise",
-              "line": 258
+              "line": 264
             },
             {
               "in": "_request",
               "kind": "except",
-              "line": 306
+              "line": 312
             },
             {
               "in": "_request",
               "kind": "raise",
-              "line": 307
+              "line": 313
+            },
+            {
+              "in": "close_all_clients",
+              "kind": "except",
+              "line": 433
             }
           ],
-          "hash": "8aa448479c09637e71a2a1f7767c174b9c3f73eaf4e9ee7ae8968fedb0159dd2",
+          "hash": "be76cb931bc03c8d6f52ac5c2ab0ff203b258122e6501945e17f40e094ddbe54",
           "importsFiles": [
             "comfy_headless/config.py",
             "comfy_headless/exceptions.py",
@@ -1194,34 +1241,26 @@
           "exports": [
             "analyze_prompt",
             "enhance_prompt",
-            "get_few_shot_examples",
-            "get_few_shot_prompt",
             "get_intelligence",
-            "get_prompt_cache",
-            "quick_enhance",
-            "sanitize_prompt"
+            "quick_enhance"
           ],
           "failurePaths": [
             {
-              "in": "_load_custom_few_shot_examples",
-              "kind": "except",
-              "line": 396
-            },
-            {
               "in": "_ollama_request_with_retry",
               "kind": "except",
-              "line": 1337
+              "line": 175
             },
             {
               "in": "check_ollama",
               "kind": "except",
-              "line": 1360
+              "line": 200
             }
           ],
-          "hash": "99b9a4eac544f0049b97875b3614342192c4a1ba4ea0458da28e9243c5a33cd7",
+          "hash": "cc8bda1ccadfcc9012d8b75e0a7bfeb089ac647ffa7d940ea602c5c95840acf8",
           "importsFiles": [
             "comfy_headless/config.py",
             "comfy_headless/logging_config.py",
+            "comfy_headless/prompt_catalog.py",
             "comfy_headless/retry.py"
           ],
           "path": "comfy_headless/intelligence.py"
@@ -1241,35 +1280,35 @@
           "failurePaths": [
             {
               "kind": "except",
-              "line": 66
+              "line": 69
             },
             {
               "in": "_format_json",
               "kind": "except",
-              "line": 148
+              "line": 150
             },
             {
               "in": "_setup_opentelemetry",
               "kind": "except",
-              "line": 261
+              "line": 263
             },
             {
               "in": "_setup_opentelemetry",
               "kind": "except",
-              "line": 269
+              "line": 271
             },
             {
               "in": "log_timing",
               "kind": "except",
-              "line": 518
+              "line": 526
             },
             {
               "in": "log_timing",
               "kind": "raise",
-              "line": 520
+              "line": 528
             }
           ],
-          "hash": "ea56ad108a50b31f00c61dba0eaa9d183ee4b144319c78f7000dcd2664693496",
+          "hash": "3121650a9a15e3bf35ba71524e9bd0b66ac74e532be07e30a022bbe0d460c653",
           "importsFiles": [
             "comfy_headless/config.py"
           ],
@@ -1325,6 +1364,31 @@
         },
         {
           "exports": [
+            "get_few_shot_examples",
+            "get_few_shot_prompt",
+            "get_prompt_cache",
+            "sanitize_prompt"
+          ],
+          "failurePaths": [
+            {
+              "in": "_load_custom_few_shot_examples",
+              "kind": "except",
+              "line": 342
+            }
+          ],
+          "hash": "d8794345b814af44ed71c08ae235cd39641ca08a945091adb1e0aab1feba002d",
+          "importsFiles": [
+            "comfy_headless/config.py",
+            "comfy_headless/logging_config.py"
+          ],
+          "path": "comfy_headless/prompt_catalog.py"
+        },
+        {
+          "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "path": "comfy_headless/py.typed"
+        },
+        {
+          "exports": [
             "async_timeout",
             "get_circuit_breaker",
             "retry_async",
@@ -1340,75 +1404,75 @@
             {
               "in": "wrapper",
               "kind": "except",
-              "line": 166
+              "line": 139
             },
             {
               "in": "wrapper",
               "kind": "raise",
+              "line": 140
+            },
+            {
+              "in": "wrapper",
+              "kind": "except",
               "line": 167
             },
             {
               "in": "wrapper",
-              "kind": "except",
-              "line": 187
+              "kind": "raise",
+              "line": 174
             },
             {
               "in": "wrapper",
               "kind": "raise",
-              "line": 195
-            },
-            {
-              "in": "wrapper",
-              "kind": "raise",
-              "line": 226
+              "line": 199
             },
             {
               "in": "retry_on_exception",
               "kind": "except",
-              "line": 269
+              "line": 278
             },
             {
               "in": "retry_on_exception",
               "kind": "raise",
-              "line": 277
+              "line": 286
             },
             {
               "in": "wrapper",
               "kind": "except",
-              "line": 345
+              "line": 355
             },
             {
               "in": "wrapper",
               "kind": "raise",
-              "line": 353
+              "line": 363
             },
             {
               "in": "__enter__",
               "kind": "raise",
-              "line": 509
+              "line": 519
             },
             {
               "in": "wrapper",
               "kind": "except",
-              "line": 696
+              "line": 713
             },
             {
               "in": "wrapper",
               "kind": "raise",
-              "line": 697
+              "line": 714
             },
             {
               "in": "wrapper",
               "kind": "except",
-              "line": 721
+              "line": 741
             },
             {
               "in": "wrapper",
               "kind": "raise",
-              "line": 722
+              "line": 742
             }
           ],
-          "hash": "910c3610273444f23371fe4eb029c9c62da321a90bbb21bcaebe187c0345512b",
+          "hash": "b612e7907bff071de4242044ccb5d231dc30288be30ef6104500de63e48f517a",
           "importsFiles": [
             "comfy_headless/config.py",
             "comfy_headless/exceptions.py",
@@ -1438,39 +1502,39 @@
           "failurePaths": [
             {
               "kind": "except",
-              "line": 77
+              "line": 79
             },
             {
               "kind": "except",
-              "line": 84
+              "line": 86
             },
             {
               "in": "_init_vault",
               "kind": "except",
-              "line": 240
+              "line": 242
             },
             {
               "in": "_get_from_vault",
               "kind": "except",
-              "line": 267
+              "line": 270
             },
             {
               "in": "get",
               "kind": "raise",
-              "line": 311
+              "line": 314
             },
             {
               "in": "get",
               "kind": "raise",
-              "line": 324
+              "line": 327
             },
             {
               "in": "verify_hashed_secret",
               "kind": "except",
-              "line": 459
+              "line": 462
             }
           ],
-          "hash": "d584c7675cda33dab3a8242edecd1a2d5849d297ba4973d54c4070c93fca50e9",
+          "hash": "ca68ab867fff8666aa6e5291998317fb6a75089e60b137bffb29596b35e98e23",
           "importsFiles": [
             "comfy_headless/exceptions.py",
             "comfy_headless/logging_config.py"
@@ -1492,7 +1556,10 @@
             "run_specific_test",
             "run_tests_with_coverage"
           ],
-          "hash": "a8526e78a2d74749f5d7fba66d2d837646fc88855debdec54ab5f399cc9226be",
+          "hash": "a0313ecfb01a56abfd23998a66d8c1fa6de227e03c0e4f55c2f3b6f29015fb48",
+          "importsFiles": [
+            "comfy_headless/ui_controls.py"
+          ],
           "names": [
             "comfy_headless/__init__.py"
           ],
@@ -1508,7 +1575,7 @@
             "get_css",
             "get_theme_info"
           ],
-          "hash": "ddb7a0036ca791a2b48a0b3a1508aeea1a912392c958c4ddd21203076c9bcbf1",
+          "hash": "a7c6099cd9bebc717a8f84cb04a1b5b070a60a62b7442957788a539edca5f35b",
           "path": "comfy_headless/theme.py"
         },
         {
@@ -1542,6 +1609,7 @@
             "get_motion_models_update",
             "get_queue_status",
             "get_status",
+            "launch",
             "random_prompt",
             "refresh_models",
             "refresh_motion_models",
@@ -1552,79 +1620,177 @@
             {
               "in": "enhance_prompt_with_ollama",
               "kind": "except",
-              "line": 113
+              "line": 105
             },
             {
               "in": "enhance_prompt_with_ollama",
               "kind": "except",
-              "line": 115
-            },
-            {
-              "in": "validate_workflow_json",
-              "kind": "except",
-              "line": 1575
-            },
-            {
-              "in": "validate_workflow_json",
-              "kind": "except",
-              "line": 1577
-            },
-            {
-              "in": "check_workflow_dependencies",
-              "kind": "except",
-              "line": 1645
-            },
-            {
-              "in": "check_workflow_dependencies",
-              "kind": "except",
-              "line": 1647
-            },
-            {
-              "in": "import_workflow",
-              "kind": "except",
-              "line": 1754
-            },
-            {
-              "in": "create_custom_workflow",
-              "kind": "except",
-              "line": 1890
-            },
-            {
-              "in": "test_connection_detailed",
-              "kind": "except",
-              "line": 2259
-            },
-            {
-              "in": "test_connection_detailed",
-              "kind": "except",
-              "line": 2264
-            },
-            {
-              "in": "test_connection_detailed",
-              "kind": "except",
-              "line": 2267
-            },
-            {
-              "in": "test_connection_detailed",
-              "kind": "except",
-              "line": 2281
-            },
-            {
-              "in": "test_connection_detailed",
-              "kind": "except",
-              "line": 2300
+              "line": 107
             }
           ],
-          "hash": "42435367cd3d25e0c4873dcf6a5a033fbf975ba505ff5cf36e27671c39201c02",
+          "hash": "fa79aaa344aaf4b629d3566e95c4afb97acfcd89ec2f826c67bbfc540826f630",
+          "importOrder": [
+            "comfy_headless/client.py",
+            "comfy_headless/config.py",
+            "comfy_headless/help_system.py",
+            "comfy_headless/ui_controls.py",
+            "comfy_headless/video.py",
+            "comfy_headless/workflows.py",
+            "comfy_headless/ui_tabs_generate.py",
+            "comfy_headless/ui_tabs_manage.py",
+            "comfy_headless/ui_tabs_workflows.py"
+          ],
           "importsFiles": [
             "comfy_headless/client.py",
             "comfy_headless/config.py",
             "comfy_headless/help_system.py",
-            "comfy_headless/theme.py",
+            "comfy_headless/ui_controls.py",
+            "comfy_headless/ui_tabs_generate.py",
+            "comfy_headless/ui_tabs_manage.py",
+            "comfy_headless/ui_tabs_workflows.py",
             "comfy_headless/video.py",
             "comfy_headless/workflows.py"
           ],
           "path": "comfy_headless/ui.py"
+        },
+        {
+          "exports": [
+            "block_options",
+            "launch_options",
+            "presentation",
+            "serve",
+            "status"
+          ],
+          "failurePaths": [
+            {
+              "in": "launch_options",
+              "kind": "raise",
+              "line": 18
+            }
+          ],
+          "hash": "d06e12c5376788ee927ae2d7ea1fd2a0f3c0814dd21a58ee586f648c5c3e2166",
+          "importsFiles": [
+            "comfy_headless/theme.py"
+          ],
+          "path": "comfy_headless/ui_controls.py"
+        },
+        {
+          "exports": [
+            "build_image_tab",
+            "build_prompt_studio_sidebar",
+            "build_video_tab"
+          ],
+          "hash": "3da1f82fdd520acd166db4f2c555741d0aa936666d160a3c52983ced31b5b585",
+          "path": "comfy_headless/ui_tabs_generate.py"
+        },
+        {
+          "exports": [
+            "apply_timeout_settings",
+            "build_models_tab",
+            "build_queue_tab",
+            "build_settings_tab",
+            "detect_lora_type",
+            "detect_model_type",
+            "detect_motion_version",
+            "filter_models",
+            "get_checkpoints_data",
+            "get_enhanced_history",
+            "get_loras_data",
+            "get_model_summary",
+            "get_motion_data",
+            "get_pending_jobs",
+            "get_system_info",
+            "on_checkpoint_select",
+            "on_history_select",
+            "show_help",
+            "test_connection_detailed",
+            "view_history_details"
+          ],
+          "failurePaths": [
+            {
+              "in": "_probe_system_stats",
+              "kind": "except",
+              "line": 510
+            },
+            {
+              "in": "_probe_system_stats",
+              "kind": "except",
+              "line": 513
+            },
+            {
+              "in": "_probe_system_stats",
+              "kind": "except",
+              "line": 516
+            },
+            {
+              "in": "test_connection_detailed",
+              "kind": "except",
+              "line": 535
+            },
+            {
+              "in": "test_connection_detailed",
+              "kind": "except",
+              "line": 549
+            }
+          ],
+          "hash": "fc32dc8c4f80b9090bd57358089245b9e56839857de32976399015ff35c5e05a",
+          "importsFiles": [
+            "comfy_headless/config.py",
+            "comfy_headless/help_system.py"
+          ],
+          "path": "comfy_headless/ui_tabs_manage.py"
+        },
+        {
+          "exports": [
+            "build_workflows_tab",
+            "check_workflow_dependencies_ui",
+            "create_custom_workflow",
+            "get_presets_data",
+            "get_video_presets_data",
+            "get_workflow_list",
+            "import_workflow",
+            "on_workflow_select",
+            "validate_workflow_json",
+            "view_workflow_details"
+          ],
+          "failurePaths": [
+            {
+              "in": "validate_workflow_json",
+              "kind": "except",
+              "line": 139
+            },
+            {
+              "in": "validate_workflow_json",
+              "kind": "except",
+              "line": 141
+            },
+            {
+              "in": "check_workflow_dependencies_ui",
+              "kind": "except",
+              "line": 201
+            },
+            {
+              "in": "check_workflow_dependencies_ui",
+              "kind": "except",
+              "line": 203
+            },
+            {
+              "in": "import_workflow",
+              "kind": "except",
+              "line": 291
+            },
+            {
+              "in": "create_custom_workflow",
+              "kind": "except",
+              "line": 349
+            }
+          ],
+          "hash": "80553988e0f7cc373e39c7f187e77d4ab0963b7cccc0bc4abbd6be8183cc600f",
+          "importsFiles": [
+            "comfy_headless/video.py",
+            "comfy_headless/workflows.py"
+          ],
+          "path": "comfy_headless/ui_tabs_workflows.py"
         },
         {
           "exports": [
@@ -1642,22 +1808,12 @@
           "failurePaths": [
             {
               "kind": "except",
-              "line": 76
+              "line": 78
             },
             {
               "in": "validate_prompt",
               "kind": "raise",
-              "line": 149
-            },
-            {
-              "in": "validate_prompt",
-              "kind": "raise",
-              "line": 155
-            },
-            {
-              "in": "validate_prompt",
-              "kind": "raise",
-              "line": 158
+              "line": 165
             },
             {
               "in": "validate_prompt",
@@ -1665,127 +1821,137 @@
               "line": 173
             },
             {
+              "in": "validate_prompt",
+              "kind": "raise",
+              "line": 176
+            },
+            {
+              "in": "validate_prompt",
+              "kind": "raise",
+              "line": 187
+            },
+            {
               "in": "sanitize_prompt",
               "kind": "except",
-              "line": 196
+              "line": 210
             },
             {
               "in": "validate_dimensions",
               "kind": "raise",
-              "line": 233
+              "line": 247
             },
             {
               "in": "validate_dimensions",
               "kind": "raise",
-              "line": 239
+              "line": 253
             },
             {
               "in": "validate_dimensions",
               "kind": "raise",
-              "line": 243
+              "line": 257
             },
             {
               "in": "validate_dimensions",
               "kind": "raise",
-              "line": 249
+              "line": 263
             },
             {
               "in": "validate_path",
               "kind": "raise",
-              "line": 312
+              "line": 326
             },
             {
               "in": "validate_path",
               "kind": "raise",
-              "line": 318
+              "line": 332
             },
             {
               "in": "validate_path",
               "kind": "except",
-              "line": 322
+              "line": 336
             },
             {
               "in": "validate_path",
               "kind": "raise",
-              "line": 323
+              "line": 337
             },
             {
               "in": "validate_path",
               "kind": "raise",
-              "line": 329
+              "line": 343
             },
             {
               "in": "validate_path",
               "kind": "except",
-              "line": 339
+              "line": 353
             },
             {
               "in": "validate_path",
               "kind": "raise",
-              "line": 340
+              "line": 354
             },
             {
               "in": "validate_path",
               "kind": "raise",
-              "line": 347
+              "line": 361
             },
             {
               "in": "validate_in_range",
               "kind": "raise",
-              "line": 380
+              "line": 394
             },
             {
               "in": "validate_in_range",
               "kind": "raise",
-              "line": 383
+              "line": 397
             },
             {
               "in": "validate_choice",
               "kind": "raise",
-              "line": 408
+              "line": 422
             },
             {
               "in": "check_prompt_injection",
               "kind": "raise",
-              "line": 460
+              "line": 474
             },
             {
               "in": "validate_model_name",
               "kind": "raise",
-              "line": 509
+              "line": 523
             },
             {
               "in": "validate_generation_params",
               "kind": "except",
-              "line": 586
+              "line": 600
             },
             {
               "in": "validate_generation_params",
               "kind": "except",
-              "line": 592
+              "line": 606
             },
             {
               "in": "validate_generation_params",
               "kind": "except",
-              "line": 598
+              "line": 612
             },
             {
               "in": "validate_generation_params",
               "kind": "except",
-              "line": 604
+              "line": 618
             },
             {
               "in": "validate_generation_params",
               "kind": "except",
-              "line": 611
+              "line": 625
             },
             {
               "in": "validate_generation_params",
               "kind": "raise",
-              "line": 616
+              "line": 630
             }
           ],
-          "hash": "66b48622588dd16f4cbdfa342db57c803e5a3f05aa0c23c71e9348a6b5eba07b",
+          "hash": "c1d88189b4c9c89def7aed8a39881b1fadf883e8b5dbbbfd72a10e0f82374dfe",
           "importsFiles": [
             "comfy_headless/config.py",
             "comfy_headless/exceptions.py",
@@ -1796,98 +1962,106 @@
         {
           "exports": [
             "build_video_workflow",
-            "get_recommended_preset",
-            "get_video_builder",
-            "get_video_preset",
-            "list_video_models",
-            "list_video_presets"
+            "get_video_builder"
           ],
           "failurePaths": [
             {
               "in": "build",
               "kind": "raise",
-              "line": 726
+              "line": 140
             },
             {
               "in": "_build_svd",
               "kind": "raise",
-              "line": 956
+              "line": 370
             },
             {
               "in": "_build_hunyuan_15",
               "kind": "raise",
-              "line": 1290
+              "line": 704
             }
           ],
-          "hash": "a8a92008e0f9cdb01713b233de6a04fd3016c0022b4a1309ee26c158b16bdc00",
+          "hash": "29ab8b52242d28bed78360072aa695f19582c3d1e89c55a18c73cd2c792323a9",
           "importOrder": [
             "comfy_headless/node_packs.py",
+            "comfy_headless/video_presets.py",
             "comfy_headless/addressing.py"
           ],
           "importsFiles": [
             "comfy_headless/addressing.py",
-            "comfy_headless/node_packs.py"
+            "comfy_headless/node_packs.py",
+            "comfy_headless/video_presets.py"
           ],
           "path": "comfy_headless/video.py"
+        },
+        {
+          "exports": [
+            "get_recommended_preset",
+            "get_video_preset",
+            "list_video_models",
+            "list_video_presets"
+          ],
+          "hash": "c6996e93341326a8a424aa6d3b2ce6b7a9c035a9b33437c1ab418bf1eb4df947",
+          "path": "comfy_headless/video_presets.py"
         },
         {
           "failurePaths": [
             {
               "kind": "except",
-              "line": 44
+              "line": 46
             },
             {
               "in": "__init__",
               "kind": "raise",
-              "line": 145
+              "line": 147
             },
             {
-              "in": "connect",
+              "in": "_open_socket",
               "kind": "except",
-              "line": 211
+              "line": 224
             },
             {
-              "in": "connect",
+              "in": "_open_socket",
               "kind": "raise",
-              "line": 220
+              "line": 233
             },
             {
               "in": "_message_loop",
               "kind": "except",
-              "line": 253
+              "line": 279
             },
             {
               "in": "_message_loop",
               "kind": "except",
-              "line": 256
-            },
-            {
-              "in": "_message_loop",
-              "kind": "except",
-              "line": 258
+              "line": 292
             },
             {
               "in": "_handle_message",
               "kind": "except",
-              "line": 281
+              "line": 315
             },
             {
               "in": "_notify_listeners",
               "kind": "except",
-              "line": 403
+              "line": 441
             },
             {
               "in": "_notify_listeners",
               "kind": "except",
-              "line": 411
+              "line": 449
+            },
+            {
+              "in": "queue_prompt",
+              "kind": "raise",
+              "line": 478
             },
             {
               "in": "wait_for_completion",
               "kind": "except",
-              "line": 477
+              "line": 519
             }
           ],
-          "hash": "a69ce2756b1a88d02f0cea7ac690cfb238a967f441176e3bcb7644b385980117",
+          "hash": "5082e98abb6d00b2289fcb0c15f8267430b051de460aea8c9cb6fceb81e23965",
           "importsFiles": [
             "comfy_headless/config.py",
             "comfy_headless/exceptions.py",
@@ -1897,106 +2071,140 @@
         },
         {
           "exports": [
-            "build_controlnet_workflow",
-            "build_qwen_edit_workflow",
-            "compile_workflow",
             "compute_workflow_hash",
-            "create_inpaint_template",
-            "create_qwen_txt2img_template",
-            "create_txt2img_hires_template",
-            "create_txt2img_template",
-            "create_upscale_template",
-            "get_compiler",
-            "get_library",
-            "get_optimizer",
-            "get_preset_info",
             "get_snapshot_manager",
             "get_workflow_cache",
-            "list_presets",
             "validate_workflow_dag"
           ],
           "failurePaths": [
             {
               "in": "_load_index",
               "kind": "except",
-              "line": 362
+              "line": 208
             },
             {
               "in": "_save_index",
               "kind": "except",
-              "line": 374
+              "line": 220
             },
             {
               "in": "_load_snapshot",
               "kind": "except",
-              "line": 458
+              "line": 304
             },
             {
               "in": "delete_snapshot",
               "kind": "except",
-              "line": 584
+              "line": 432
             },
             {
               "in": "fetch_node_info",
               "kind": "except",
-              "line": 845
+              "line": 693
+            }
+          ],
+          "hash": "7c10ac1513ea57bf3de0f6e4bae03662fe30a46772acb148d0eb1c5ad7df9e71",
+          "importOrder": [
+            "comfy_headless/logging_config.py",
+            "comfy_headless/workflows.py",
+            "comfy_headless/config.py"
+          ],
+          "importsFiles": [
+            "comfy_headless/config.py",
+            "comfy_headless/logging_config.py",
+            "comfy_headless/workflows.py"
+          ],
+          "path": "comfy_headless/workflow_store.py"
+        },
+        {
+          "exports": [
+            "build_controlnet_workflow",
+            "build_qwen_edit_workflow",
+            "create_inpaint_template",
+            "create_qwen_txt2img_template",
+            "create_txt2img_hires_template",
+            "create_txt2img_template",
+            "create_upscale_template"
+          ],
+          "failurePaths": [
+            {
+              "in": "build_qwen_edit_workflow",
+              "kind": "raise",
+              "line": 848
             },
             {
-              "in": "compile",
+              "in": "build_controlnet_workflow",
+              "kind": "raise",
+              "line": 967
+            },
+            {
+              "in": "build_controlnet_workflow",
+              "kind": "raise",
+              "line": 974
+            },
+            {
+              "in": "build_controlnet_workflow",
+              "kind": "raise",
+              "line": 981
+            },
+            {
+              "in": "build_controlnet_workflow",
+              "kind": "raise",
+              "line": 988
+            }
+          ],
+          "hash": "dac902e5e0fc5f02a158b8089211e02c49510645bfc660903455f737bbb96adb",
+          "importOrder": [
+            "comfy_headless/workflows.py",
+            "comfy_headless/exceptions.py"
+          ],
+          "importsFiles": [
+            "comfy_headless/exceptions.py",
+            "comfy_headless/workflows.py"
+          ],
+          "path": "comfy_headless/workflow_templates.py"
+        },
+        {
+          "exports": [
+            "compile_workflow",
+            "get_compiler",
+            "get_library",
+            "get_optimizer",
+            "get_preset_info",
+            "list_presets"
+          ],
+          "failurePaths": [
+            {
+              "in": "_inject_compile_params",
               "kind": "except",
-              "line": 1190
+              "line": 346
             },
             {
               "in": "_validate_value",
               "kind": "except",
-              "line": 1233
+              "line": 418
             },
             {
               "in": "_validate_value",
               "kind": "except",
-              "line": 1240
+              "line": 425
             },
             {
               "in": "_inject_parameter",
               "kind": "raise",
-              "line": 1285
+              "line": 472
             },
             {
-              "in": "build_qwen_edit_workflow",
+              "in": "compile_workflow",
               "kind": "raise",
-              "line": 2262
-            },
-            {
-              "in": "build_controlnet_workflow",
-              "kind": "raise",
-              "line": 2381
-            },
-            {
-              "in": "build_controlnet_workflow",
-              "kind": "raise",
-              "line": 2388
-            },
-            {
-              "in": "build_controlnet_workflow",
-              "kind": "raise",
-              "line": 2395
-            },
-            {
-              "in": "build_controlnet_workflow",
-              "kind": "raise",
-              "line": 2402
+              "line": 762
             }
           ],
-          "hash": "3806804489b808a04e91af08f75b0a4af7f45cab5fd002c9d131e851ddd012f6",
-          "importOrder": [
-            "comfy_headless/logging_config.py",
-            "comfy_headless/config.py",
-            "comfy_headless/exceptions.py"
-          ],
+          "hash": "3e5c5cbb2a10dc17d191eb4631a29760e157a9164f1474160f9b08257cb38280",
           "importsFiles": [
-            "comfy_headless/config.py",
-            "comfy_headless/exceptions.py",
-            "comfy_headless/logging_config.py"
+            "comfy_headless/logging_config.py",
+            "comfy_headless/workflow_store.py",
+            "comfy_headless/workflow_templates.py"
           ],
           "path": "comfy_headless/workflows.py"
         }
@@ -2028,7 +2236,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 49,
+      "testedBy": 54,
       "unresolvedSites": 0
     },
     {
@@ -2087,7 +2295,7 @@
           "path": "kb/addressing.md"
         },
         {
-          "hash": "bb81a81ed58ea8f68c777e11d30cee8ec4a2fe573ea3a80da840cc44f327c9aa",
+          "hash": "48086884966f1a85fea13cbc35fdd1d094d324d857d8e4055c210b28bfe075f4",
           "path": "kb/index.json"
         },
         {
@@ -2262,7 +2470,7 @@
           "path": ".pre-commit-config.yaml"
         },
         {
-          "hash": "5dce1668286d8f248731bbc6f75ee25c9457c77dcf213d9316fa2ea0e53e9c79",
+          "hash": "255b77b1f60b72958ecb10ce3ef24e7fcd36e0ed36ee807f3e941ad9e00ffa75",
           "path": "CHANGELOG.md"
         },
         {
@@ -2274,11 +2482,11 @@
           "path": "CODE_OF_CONDUCT.md"
         },
         {
-          "hash": "54c0411defba9cd809b85e6348542445e94b0c1d52fa354ec725d62600a95e40",
+          "hash": "2bc75fe884546305a27940f517ffa43384bab08cd506c79ff8a5a86a4092e75c",
           "path": "CONTRIBUTING.md"
         },
         {
-          "hash": "6c1bf5cf3b58ee6a07186954ec0c4c9aac76310eed2ed7eed25f9a87ece9caad",
+          "hash": "457440c8f3a9944c775be7fca4770fbda8db3da80d7abebe93cc8a162e09a13a",
           "path": "Dockerfile"
         },
         {
@@ -2318,7 +2526,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "8eb19353002645cfe9b7a20b39256f716b98fc0a73cb841b1244041383d6a814",
+          "hash": "d3b88183121e152910544afd464544b5ce45fc4cf9acb61bd5b6afa344e99242",
           "path": "README.md"
         },
         {
@@ -2334,7 +2542,7 @@
           "path": "SCORECARD.md"
         },
         {
-          "hash": "3fc3504a039934d21c27eb345afd577014e42afd4dd61b49d6fdbbd74510e1d2",
+          "hash": "e19d7e1f8d07323c1ab6cf7ab56194c3b22fc6defa1832c14c0c27415f4f4492",
           "path": "SECURITY.md"
         },
         {
@@ -2346,7 +2554,7 @@
           "path": "SHIP_GATE.md"
         },
         {
-          "hash": "0ff6335ffc91964bf2a6f13a1869b74beea6577ed66b36782b3d00f814e11113",
+          "hash": "f195948dc1391d1e8f0e05290f0c7afc147ac2a0266907c829348ea913bcba1a",
           "path": "UI_AUDIT.md"
         },
         {
@@ -2362,8 +2570,12 @@
           "path": "logo.png"
         },
         {
-          "hash": "e90f77fb75b1c958611ebba073413a845c0c45cf9f5564a1237eb49061a6b48a",
+          "hash": "a2beb697c8cfd4a580d60067761013b1972bf914e4df91d3999bd2dbca0942fa",
           "path": "pyproject.toml"
+        },
+        {
+          "hash": "2f29d867ca9660f93cef299cbde5c7689137d7a507a2837b09cfe7a46e830d4e",
+          "path": "uv.lock"
         }
       ],
       "globs": [
@@ -2377,13 +2589,35 @@
       "unresolvedSites": 0
     },
     {
-      "dynamicReads": 0,
+      "dynamicReads": 1,
       "dynamicSpawns": 0,
       "dynamicSpawnsInTests": 0,
       "dynamicWrites": 0,
       "entryPoints": [],
       "externals": 0,
       "files": [
+        {
+          "hash": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "path": "scripts/check_complexity.json"
+        },
+        {
+          "failurePaths": [
+            {
+              "kind": "raise",
+              "line": 29
+            },
+            {
+              "kind": "raise",
+              "line": 34
+            },
+            {
+              "kind": "raise",
+              "line": 39
+            }
+          ],
+          "hash": "50f8ac3f57f585b3d13c5a05c867baf81ee74e0eb5a22e14c70d11d8d71d0972",
+          "path": "scripts/check_complexity.py"
+        },
         {
           "exports": [
             "generate",
@@ -2441,7 +2675,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "0eb1e9add84d5f12fde1771092c4c360dc33cbc462cff79bbb9fce63d8f3efe3",
+          "hash": "f3e62879bcf167d74a5263bcf21e4e7278e82efd656001a7e0d5edb5270efb5c",
           "importNames": [
             {
               "form": "import",
@@ -2497,12 +2731,40 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "455b6f483979b0c1c09db5bc1f72dfa890df1a2b2f51b87e7b9d18d633e5716a",
+          "hash": "058af68487c04a346c9e208bbd8626dd5cb9652a48c43946f370075cc21ca65b",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "a08a85e2ef6a8d413ac538abab2b106f5c1e96ebe183787d4fdc683bb248f4da",
+          "hash": "7c0e191f183f975382211eb331acb4973e84d3ff95227ec39f24faec53e0f73e",
           "path": "site/package.json"
+        },
+        {
+          "hash": "aeeb1b658d4c03ab870a6fa7b1bca07ec870ac704c71aab2ac4b4d8c21568fb2",
+          "path": "site/public/favicon.svg"
+        },
+        {
+          "hash": "afa90ed5a56675a9033bf396a5163b33d2233b457026900950251a6b44a660a9",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/components/Search.astro",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            }
+          ],
+          "path": "site/src/components/Search.astro"
         },
         {
           "constantOnly": true,
@@ -2558,11 +2820,11 @@
           "path": "site/src/content/docs/handbook/configuration.md"
         },
         {
-          "hash": "6a487d308cdb915a7b87599f6be4072194bbe3021a56902f6bfc37bcbe9c8f49",
+          "hash": "93da0acf1966c53da6c0e8b02abe27ba98ddcd640b97ee301f53dfa10d2d4a4a",
           "path": "site/src/content/docs/handbook/getting-started.md"
         },
         {
-          "hash": "eb535783477d3e52f02dcb7cac33be6b36866c87ccd2d4949b850aeb3d0eb841",
+          "hash": "d3310d2dd0cc8c0d369e1bce5ee56b8ec5c9f8e5e46bc21ad234a792e98b5775",
           "path": "site/src/content/docs/handbook/index.md"
         },
         {
@@ -2578,7 +2840,7 @@
           "path": "site/src/content/docs/handbook/video-models.md"
         },
         {
-          "hash": "391533713539035d3c92282579d43de0f137067867fdb502d7eaea3c74601d2a",
+          "hash": "30efaf140d107a8efc5c28fe8671399111c6d29eea05501842553d77c226157a",
           "importNames": [
             {
               "form": "import",
@@ -2683,7 +2945,7 @@
         },
         {
           "constantOnly": true,
-          "hash": "0e66f1f22b88af099c7c6f6d60cadfcd6f8a3204e75c71709158c2e63ecd1e35",
+          "hash": "51f843024f2aaa1be2edb3ed3934dfed3b70a43339ef5750b05d873900e09c61",
           "importNames": [
             {
               "form": "import",
@@ -2708,11 +2970,11 @@
           "path": "site/src/site-config.ts"
         },
         {
-          "hash": "29ee8df91833e694bdba973126b34a6177de4cf01dab6d9ef7d3126e8e2b67fb",
+          "hash": "4986b5eed6739c7f4d7eaf9cebce22d5b7b0ef44a77ef9c074e21cc3ec70130c",
           "path": "site/src/styles/global.css"
         },
         {
-          "hash": "51d012e49bcba75b105bdc8aa7a6d1a6733a00ace857b24423c75215ebcff631",
+          "hash": "a6040fea2c28c35b6fbc962987042906537b2f5e0c4534c7b6093e114d563a3e",
           "path": "site/src/styles/starlight-custom.css"
         },
         {
@@ -2739,7 +3001,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "a1b5e9bbc1f90840018d5797268afbab7eb2de7f6b814469c0a5d5e90afb38b2",
+          "hash": "9bfd57f11d9d6a912158f531f190361876cc7077932337658a39d6afcad04a3d",
           "path": "tests/Dockerfile.atheris"
         },
         {
@@ -2891,6 +3153,24 @@
           "testFramework": "pytest"
         },
         {
+          "hash": "c758b6526ff761d0138b52efa4bdb078d7ee9e6e37a00ea579e02536fb753067",
+          "importOrder": [
+            "comfy_headless/client.py",
+            "comfy_headless/exceptions.py",
+            "comfy_headless/workflow_store.py",
+            "comfy_headless/client_assets.py"
+          ],
+          "importsFiles": [
+            "comfy_headless/client.py",
+            "comfy_headless/client_assets.py",
+            "comfy_headless/exceptions.py",
+            "comfy_headless/workflow_store.py"
+          ],
+          "path": "tests/test_client_generation_extended.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
           "hash": "821787226370ec1d9d4cb057dc9bf7b08f1f2a248c2eff965cb4f55c0d98bec9",
           "importOrder": [
             "comfy_headless/client.py",
@@ -3005,7 +3285,7 @@
             "fuzz_prompt_validation",
             "fuzz_workflow_compilation"
           ],
-          "hash": "eac317b74bc624f9e9dcf8a6406161f9806632fb5703e48b2ee0d41ebb811ed5",
+          "hash": "9388acec55a2a7bf31c1ed37bfb9dfc58963395c12aa161748ed0707782aa5eb",
           "importOrder": [
             "comfy_headless/exceptions.py",
             "comfy_headless/validation.py",
@@ -3313,6 +3593,52 @@
           "testFramework": "pytest"
         },
         {
+          "exports": [
+            "endpoint",
+            "test_cleanup_in_isolated_process",
+            "test_compile",
+            "test_deadlines_and_callbacks",
+            "test_disconnect_finishes_wait",
+            "test_drop_reconnect_and_complete",
+            "test_offline_adapters",
+            "test_queue_and_async_shutdown",
+            "test_real_gradio_contract",
+            "test_sync_shutdown",
+            "test_template_selection_and_optimization",
+            "test_ui_launch_policy"
+          ],
+          "hash": "0775be909e8dea3586c699d7c5fbfd5c42bda13acdc92c7ddf863f6a871a4f57",
+          "importOrder": [
+            "comfy_headless/__init__.py",
+            "comfy_headless/http_client.py",
+            "comfy_headless/retry.py",
+            "comfy_headless/workflows.py",
+            "comfy_headless/exceptions.py",
+            "comfy_headless/websocket_client.py",
+            "comfy_headless/ui_controls.py",
+            "comfy_headless/test_runner_ui.py",
+            "comfy_headless/ui.py",
+            "comfy_headless/client.py",
+            "comfy_headless/intelligence.py"
+          ],
+          "importsFiles": [
+            "comfy_headless/__init__.py",
+            "comfy_headless/client.py",
+            "comfy_headless/exceptions.py",
+            "comfy_headless/http_client.py",
+            "comfy_headless/intelligence.py",
+            "comfy_headless/retry.py",
+            "comfy_headless/test_runner_ui.py",
+            "comfy_headless/ui.py",
+            "comfy_headless/ui_controls.py",
+            "comfy_headless/websocket_client.py",
+            "comfy_headless/workflows.py"
+          ],
+          "path": "tests/test_runtime_boundaries.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
           "hash": "83a1c889e740f7ed25591f2850d88b17e296c053dc5f9bb8a837fe30be7112cb",
           "importOrder": [
             "comfy_headless/secrets.py",
@@ -3402,6 +3728,22 @@
           ],
           "path": "tests/test_ui.py",
           "pytestStyle": true
+        },
+        {
+          "hash": "593995f3d6a3607fbf514ea31b0624afb35d781d532d305f44481433f6f18cc2",
+          "importOrder": [
+            "comfy_headless/ui_tabs_workflows.py",
+            "comfy_headless/ui_tabs_manage.py",
+            "comfy_headless/ui_tabs_generate.py"
+          ],
+          "importsFiles": [
+            "comfy_headless/ui_tabs_generate.py",
+            "comfy_headless/ui_tabs_manage.py",
+            "comfy_headless/ui_tabs_workflows.py"
+          ],
+          "path": "tests/test_ui_tabs.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
         },
         {
           "hash": "2baa75903fc33e6c2b11621d50d9aa1354fe5d504d43832a0007ff45943bf231",
@@ -3510,16 +3852,15 @@
           "dir": "",
           "job": "lint",
           "programs": [
-            "pip",
-            "python"
+            "uv"
           ],
-          "step": "Install linters"
+          "step": "Install locked linters"
         },
         {
           "dir": "",
           "job": "lint",
           "programs": [
-            "ruff"
+            "uv"
           ],
           "step": "Run ruff"
         },
@@ -3527,7 +3868,15 @@
           "dir": "",
           "job": "lint",
           "programs": [
-            "ruff"
+            "uv"
+          ],
+          "step": "Enforce complexity budget"
+        },
+        {
+          "dir": "",
+          "job": "lint",
+          "programs": [
+            "uv"
           ],
           "step": "Check formatting"
         },
@@ -3535,9 +3884,17 @@
           "dir": "",
           "job": "lint",
           "programs": [
-            "mypy"
+            "uv"
           ],
           "step": "Run type checking"
+        },
+        {
+          "dir": "",
+          "job": "test",
+          "programs": [
+            "npm"
+          ],
+          "step": "Install site dependencies"
         },
         {
           "dir": "",
@@ -3551,16 +3908,23 @@
           "dir": "",
           "job": "test",
           "programs": [
-            "pip",
-            "python"
+            "uv"
           ],
-          "step": "Install dependencies"
+          "step": "Verify lockfile integrity"
         },
         {
           "dir": "",
           "job": "test",
           "programs": [
-            "pytest"
+            "uv"
+          ],
+          "step": "Install locked dependencies"
+        },
+        {
+          "dir": "",
+          "job": "test",
+          "programs": [
+            "uv"
           ],
           "step": "Run tests"
         },
@@ -3568,28 +3932,17 @@
           "dir": "",
           "job": "pip-audit",
           "programs": [
-            "pip",
-            "python"
+            "uv"
           ],
-          "step": "Install pip-audit"
+          "step": "Install locked dependencies"
         },
         {
           "dir": "",
           "job": "pip-audit",
           "programs": [
-            "echo",
-            "pip-audit"
+            "timeout"
           ],
-          "step": "Run pip-audit on core dependencies"
-        },
-        {
-          "dir": "",
-          "job": "pip-audit",
-          "programs": [
-            "pip",
-            "pip-audit"
-          ],
-          "step": "Run pip-audit on full dependencies"
+          "step": "Run pip-audit on locked dependencies"
         }
       ],
       "elsewhere": [],
@@ -3742,17 +4095,17 @@
         {
           "boundary": "comfy_headless",
           "depth": 0,
-          "files": 29
+          "files": 39
         },
         {
           "boundary": "scripts",
           "depth": 0,
-          "files": 1
+          "files": 2
         },
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 53
+          "files": 56
         }
       ],
       "readers": [],
@@ -3772,6 +4125,11 @@
           "via": "ruff"
         },
         {
+          "job": "lint",
+          "path": "scripts/check_complexity.py",
+          "runKind": "executes"
+        },
+        {
           "directory": true,
           "job": "lint",
           "matched": true,
@@ -3786,7 +4144,7 @@
           "runKind": "executes"
         }
       ],
-      "runsCount": 3,
+      "runsCount": 4,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -3803,7 +4161,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 53,
+          "files": 56,
           "job": "test",
           "junit": true,
           "runner": "pytest",
@@ -3828,7 +4186,8 @@
             "codecov.yml",
             "comfy_headless/**",
             "pyproject.toml",
-            "tests/**"
+            "tests/**",
+            "uv.lock"
           ]
         },
         {
@@ -3841,8 +4200,85 @@
         "actions/setup-node",
         "actions/setup-python",
         "actions/upload-artifact",
+        "astral-sh/setup-uv",
         "codecov/codecov-action",
         "trufflesecurity/trufflehog"
+      ],
+      "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": ".github/workflows/codeql.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "analyze",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "CodeQL",
+      "permissions": [
+        "actions:read",
+        "contents:read",
+        "security-events:write"
+      ],
+      "pushes": false,
+      "reach": [],
+      "readers": [],
+      "runs": [],
+      "runsCount": 0,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [
+        {
+          "branches": [
+            "main"
+          ],
+          "event": "pull_request"
+        },
+        {
+          "branches": [
+            "main"
+          ],
+          "event": "push"
+        },
+        {
+          "cron": "23 7 * * 1",
+          "event": "schedule"
+        },
+        {
+          "event": "workflow_dispatch"
+        }
+      ],
+      "uses": [
+        "actions/checkout",
+        "github/codeql-action/analyze",
+        "github/codeql-action/init"
       ],
       "usesWorkflowToken": false
     },
@@ -3931,7 +4367,7 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 5
+          "files": 6
         }
       ],
       "readers": [],
@@ -3989,22 +4425,30 @@
       "usesWorkflowToken": false
     },
     {
-      "checksCount": 4,
+      "checksCount": 5,
       "commands": [
         {
           "dir": "",
           "job": "build",
           "programs": [
-            "pip",
-            "python"
+            "echo",
+            "python3"
           ],
-          "step": "Install build dependencies"
+          "step": "Verify release tag matches pyproject.toml version"
         },
         {
           "dir": "",
           "job": "build",
           "programs": [
-            "python"
+            "uv"
+          ],
+          "step": "Install build tools from lockfile"
+        },
+        {
+          "dir": "",
+          "job": "build",
+          "programs": [
+            "uv"
           ],
           "step": "Build package"
         },
@@ -4012,7 +4456,7 @@
           "dir": "",
           "job": "build",
           "programs": [
-            "twine"
+            "uv"
           ],
           "step": "Check package"
         },
@@ -4020,32 +4464,28 @@
           "dir": "",
           "job": "build",
           "programs": [
-            "python"
+            "uv"
           ],
+          "step": "Test import from wheel"
+        },
+        {
+          "dir": "",
+          "job": "test-install",
+          "programs": [
+            "uv"
+          ],
+          "step": "Install from wheel with locked core dependencies"
+        },
+        {
+          "dir": "",
+          "job": "test-install",
+          "programs": [],
           "step": "Test import"
         },
         {
           "dir": "",
           "job": "test-install",
-          "programs": [
-            "pip"
-          ],
-          "step": "Install from wheel"
-        },
-        {
-          "dir": "",
-          "job": "test-install",
-          "programs": [
-            "python"
-          ],
-          "step": "Test import"
-        },
-        {
-          "dir": "",
-          "job": "test-install",
-          "programs": [
-            "comfy-headless"
-          ],
+          "programs": [],
           "step": "Test CLI"
         }
       ],
@@ -4054,6 +4494,7 @@
       "gated": [
         {
           "jobs": [
+            "build",
             "docker"
           ],
           "pushes": false,
@@ -4181,7 +4622,12 @@
         }
       ],
       "landings": [],
-      "mentions": [],
+      "mentions": [
+        {
+          "job": "build",
+          "path": "pyproject.toml"
+        }
+      ],
       "name": "Publish",
       "permissions": [
         "contents:read",
@@ -4193,12 +4639,12 @@
         {
           "boundary": "comfy_headless",
           "depth": 0,
-          "files": 29
+          "files": 39
         },
         {
           "boundary": "root",
           "depth": 0,
-          "files": 3
+          "files": 4
         }
       ],
       "readers": [],
@@ -4242,16 +4688,6 @@
           }
         },
         {
-          "job": "build",
-          "path": "comfy_headless/__init__.py",
-          "runKind": "executes"
-        },
-        {
-          "job": "test-install",
-          "path": "comfy_headless/__init__.py",
-          "runKind": "executes"
-        },
-        {
           "job": "docker",
           "path": "comfy_headless/__main__.py",
           "runKind": "executes",
@@ -4269,6 +4705,16 @@
           "job": "docker",
           "packed": true,
           "path": "pyproject.toml",
+          "runKind": "checks",
+          "via": "docker build Dockerfile",
+          "when": {
+            "event": "release"
+          }
+        },
+        {
+          "job": "docker",
+          "packed": true,
+          "path": "uv.lock",
           "runKind": "checks",
           "via": "docker build Dockerfile",
           "when": {
@@ -4294,17 +4740,11 @@
       "tests": [
         {
           "job": "build",
-          "ran": [
-            "comfy_headless/__init__.py"
-          ],
           "runner": null,
-          "step": "Test import"
+          "step": "Test import from wheel"
         },
         {
           "job": "test-install",
-          "ran": [
-            "comfy_headless/__init__.py"
-          ],
           "runner": null,
           "step": "Test import"
         },
@@ -4333,12 +4773,82 @@
         "actions/download-artifact",
         "actions/setup-python",
         "actions/upload-artifact",
+        "astral-sh/setup-uv",
         "docker/build-push-action",
         "docker/login-action",
         "docker/metadata-action",
         "pypa/gh-action-pypi-publish"
       ],
       "usesWorkflowToken": true
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": ".github/workflows/scorecard.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "analysis",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "OpenSSF Scorecard",
+      "permissions": [
+        "actions:read",
+        "contents:read",
+        "id-token:write",
+        "security-events:write"
+      ],
+      "pushes": false,
+      "reach": [],
+      "readers": [],
+      "runs": [],
+      "runsCount": 0,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [
+        {
+          "event": "branch_protection_rule"
+        },
+        {
+          "cron": "53 12 * * 0",
+          "event": "schedule"
+        },
+        {
+          "event": "workflow_dispatch"
+        }
+      ],
+      "uses": [
+        "actions/checkout",
+        "actions/upload-artifact",
+        "github/codeql-action/upload-sarif",
+        "ossf/scorecard-action"
+      ],
+      "usesWorkflowToken": false
     },
     {
       "checksCount": 0,
@@ -4355,7 +4865,7 @@
         {
           "boundary": "comfy_headless",
           "depth": 0,
-          "files": 27
+          "files": 37
         }
       ],
       "readers": [],
@@ -4404,8 +4914,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "ed4f7becc75272adb44bc16676d0e3c394c0d1bf",
-    "tracked": 180
+    "commit": "fe416a624c6e8d6cc1e050b069fcc03ec14d4e61",
+    "tracked": 201
   },
   "landings": [
     {
@@ -4588,6 +5098,16 @@
     {
       "readers": [
         {
+          "by": ".github/workflows/publish.yml",
+          "confidence": "config"
+        }
+      ],
+      "target": "pyproject.toml",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": "tests/test_kb.py",
           "call": "literal",
           "confidence": "ast",
@@ -4626,7 +5146,7 @@
       "path": "site/package.json",
       "private": true,
       "role": "installed",
-      "roleFrom": "door Deploy site to GitHub Pages, job build, step Install site dependencies: npm ci in site",
+      "roleFrom": "door CI, job test, step Install site dependencies: npm ci in site",
       "version": "0.0.1"
     }
   ],
@@ -4648,8 +5168,8 @@
       "manifest": "site/package.json",
       "name": "@mcptoolshop/site-theme",
       "purl": "pkg:npm/%40mcptoolshop/site-theme",
-      "range": "^0.2.4",
-      "version": "0.2.6",
+      "range": "2.4.3",
+      "version": "2.4.3",
       "versionFrom": "site/package-lock.json"
     },
     {
@@ -4687,7 +5207,7 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 55,
+  "testFiles": 58,
   "testsNotRun": [
     "comfy_headless/test_runner_ui.py"
   ],

@@ -32,35 +32,70 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 21,
       "assigned": 0,
-      "changed": 1,
+      "changed": 46,
       "moved": 0,
-      "parts": 1,
+      "parts": 7,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "door",
+        "sentence": "CI's push trigger now also names `uv.lock`.",
+        "subjects": [
+          ".github/workflows/ci.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI now also runs scripts/check_complexity.py.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "scripts/check_complexity.py"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CodeQL (.github/workflows/codeql.yml) is a new door. It starts on a pull request to main; on a push to main; on a schedule (`23 7 * * 1`), Monday at 07:23 UTC; or by hand. It runs no file this map can see.",
+        "subjects": [
+          ".github/workflows/codeql.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "And 3 more changes to doors.",
+        "subjects": []
+      },
+      {
+        "kind": "landing",
+        "sentence": "pyproject.toml is now read by .github/workflows/publish.yml.",
+        "subjects": [
+          "pyproject.toml",
+          ".github/workflows/publish.yml"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-05; 1 file changed content.",
+        "sentence": "21 files added and 46 changed content, across 7 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "e682c208c4c966aa605d6f2e37be935c0926d58c",
-      "generatedAt": "2026-12-05T18:24:55.740Z"
+      "commit": "ed4f7becc75272adb44bc16676d0e3c394c0d1bf",
+      "generatedAt": "2026-12-05T20:31:20.537Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [],
   "changesTogetherNote": [
-    "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
+    "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "ed4f7becc75272adb44bc16676d0e3c394c0d1bf",
+  "commit": "fe416a624c6e8d6cc1e050b069fcc03ec14d4e61",
   "defaultBranch": "main",
-  "derived": "9 parts, mostly Python (83 files), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 4 doors; the busiest is CI, which reaches 3 parts. It publishes to PyPI and a container image. It deploys a site to GitHub Pages. People run comfy-headless.",
+  "derived": "9 parts, mostly Python (97 files), Astro (2), CSS (2), TypeScript (2) and JavaScript (1). Work enters through 6 doors; the busiest is CI, which reaches 3 parts. It publishes to PyPI and a container image. It deploys a site to GitHub Pages. People run comfy-headless.",
   "doors": [
     {
       "checks": [
@@ -78,23 +113,24 @@
         {
           "boundary": "comfy_headless",
           "depth": 0,
-          "files": 29
+          "files": 39
         },
         {
           "boundary": "scripts",
           "depth": 0,
-          "files": 1
+          "files": 2
         },
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 53
+          "files": 56
         }
       ],
       "runs": [
+        "scripts/check_complexity.py",
         "tests/"
       ],
-      "runsCount": 1,
+      "runsCount": 2,
       "runsMore": 0,
       "sends": [
         "uploads coverage to Codecov",
@@ -103,7 +139,7 @@
       "stages": [],
       "triggers": [
         "on a pull request to main",
-        "on a push to main touching 6 paths",
+        "on a push to main touching 7 paths",
         "or by hand"
       ]
     },
@@ -122,7 +158,8 @@
           "packs": [
             "LICENSE",
             "README.md",
-            "pyproject.toml"
+            "pyproject.toml",
+            "uv.lock"
           ],
           "runs": [],
           "runsMore": 0,
@@ -137,19 +174,18 @@
         {
           "boundary": "comfy_headless",
           "depth": 0,
-          "files": 29
+          "files": 39
         },
         {
           "boundary": "root",
           "depth": 0,
-          "files": 3
+          "files": 4
         }
       ],
       "runs": [
-        "comfy_headless/__init__.py",
         "comfy_headless/__main__.py"
       ],
-      "runsCount": 2,
+      "runsCount": 1,
       "runsMore": 0,
       "sends": [
         "publishes a container image on a release event",
@@ -174,7 +210,7 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 5
+          "files": 6
         }
       ],
       "runs": [
@@ -196,6 +232,53 @@
       "checks": [],
       "checksCount": 0,
       "checksMore": 0,
+      "file": ".github/workflows/codeql.yml",
+      "id": ".github/workflows/codeql.yml",
+      "landings": [],
+      "name": "CodeQL",
+      "pushes": false,
+      "reach": [],
+      "runs": [],
+      "runsCount": 0,
+      "runsMore": 0,
+      "sends": [
+        "scans code with CodeQL"
+      ],
+      "stages": [],
+      "triggers": [
+        "on a pull request to main",
+        "on a push to main",
+        "on a schedule (`23 7 * * 1`), Monday at 07:23 UTC",
+        "or by hand"
+      ]
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": ".github/workflows/scorecard.yml",
+      "id": ".github/workflows/scorecard.yml",
+      "landings": [],
+      "name": "OpenSSF Scorecard",
+      "pushes": false,
+      "reach": [],
+      "runs": [],
+      "runsCount": 0,
+      "runsMore": 0,
+      "sends": [
+        "uploads a SARIF report to code scanning"
+      ],
+      "stages": [],
+      "triggers": [
+        "on a `branch_protection_rule` event",
+        "on a schedule (`53 12 * * 0`), Sunday at 12:53 UTC",
+        "or by hand"
+      ]
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
       "file": "pyproject.toml",
       "id": "pyproject.toml#comfy-headless",
       "kind": "command",
@@ -206,7 +289,7 @@
         {
           "boundary": "comfy_headless",
           "depth": 0,
-          "files": 27
+          "files": 37
         }
       ],
       "runs": [
@@ -239,13 +322,13 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-05T20:31:20.537Z",
+  "generatedAt": "2027-01-02T02:39:56.562Z",
   "limits": [
     "1 import could not be resolved: `tests/run_fuzz.py` imports `comfy_headless.tests.test_fuzz`, which is no module on its import path and no declared dependency.",
-    "2 writes and 1 read use paths built at run time and are not named here.",
+    "2 writes and 2 reads use paths built at run time and are not named here.",
     "38 reads go to a path their caller passes, not to this repository.",
     "3 reads go to a temporary directory, not to this repository.",
-    "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
+    "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
   "mainDoor": ".github/workflows/ci.yml",
   "partLabels": {
@@ -277,12 +360,12 @@
     "comfy_headless/__init__.py",
     "comfy_headless/config.py"
   ],
-  "startReason": "This path follows comfy-headless (a command people run) from its entry, since CI runs only tests and checks.",
+  "startReason": "This path follows comfy-headless (a command people run) from its entry, since CI runs only tests, scripts that import no code here and checks.",
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 55,
+  "testFiles": 58,
   "testedBy": {
-    "comfy_headless": 49,
+    "comfy_headless": 54,
     "scripts": 1
   },
   "testedCodeParts": 2,

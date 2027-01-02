@@ -93,6 +93,120 @@ ExceptionTypes = type[Exception] | tuple[type[Exception], ...]
 # =============================================================================
 
 
+def _build_tenacity_retry_decorator(
+    max_attempts: int,
+    backoff_base: float,
+    backoff_max: float,
+    jitter: bool,
+    exceptions: ExceptionTypes,
+    on_retry: Callable[[int, Exception], None] | None,
+) -> Callable:
+    def decorator(func: Callable[..., T]) -> Callable[..., T]:
+        wait_strategy: wait_exponential | wait_exponential_jitter
+        if jitter:
+            wait_strategy = wait_exponential_jitter(
+                multiplier=backoff_base,
+                max=backoff_max,
+                jitter=backoff_max / 2,
+            )
+        else:
+            wait_strategy = wait_exponential(
+                multiplier=backoff_base,
+                max=backoff_max,
+            )
+
+        log_retry = before_sleep_log(logger, log_level=20)
+
+        def before_retry(state: tenacity.RetryCallState) -> None:
+            log_retry(state)
+            if on_retry and state.outcome:
+                error = state.outcome.exception()
+                if isinstance(error, Exception):
+                    on_retry(state.attempt_number, error)
+
+        retry_decorator = retry(
+            stop=stop_after_attempt(max_attempts),
+            wait=wait_strategy,
+            retry=retry_if_exception_type(exceptions),
+            before_sleep=before_retry,
+            reraise=False,
+        )
+
+        @functools.wraps(func)
+        def wrapper(*args: Any, **kwargs: Any) -> T:
+            try:
+                return retry_decorator(func)(*args, **kwargs)
+            except tenacity.RetryError as e:
+                raise RetryExhaustedError(
+                    message=f"All {max_attempts} retry attempts exhausted for {func.__name__}",
+                    attempts=max_attempts,
+                    last_error=e.last_attempt.exception() if e.last_attempt else None,
+                ) from e
+
+        return wrapper
+
+    return decorator
+
+
+def _build_fallback_retry_decorator(
+    max_attempts: int,
+    backoff_base: float,
+    backoff_max: float,
+    jitter: bool,
+    exceptions: ExceptionTypes,
+    on_retry: Callable[[int, Exception], None] | None,
+) -> Callable:
+    def decorator(func: Callable[..., T]) -> Callable[..., T]:
+        @functools.wraps(func)
+        def wrapper(*args: Any, **kwargs: Any) -> T:
+            last_exception: Exception | None = None
+
+            for attempt in range(1, max_attempts + 1):
+                try:
+                    return func(*args, **kwargs)
+                except exceptions as e:
+                    last_exception = e
+                    if attempt == max_attempts:
+                        logger.warning(
+                            f"Retry exhausted for {func.__name__} after {attempt} attempts",
+                            extra={"function": func.__name__, "attempts": attempt},
+                        )
+                        raise RetryExhaustedError(
+                            message=f"All {max_attempts} retry attempts exhausted for {func.__name__}",
+                            attempts=max_attempts,
+                            last_error=last_exception,
+                        ) from last_exception
+
+                    backoff = min(backoff_base**attempt, backoff_max)
+                    if jitter:
+                        backoff = backoff + backoff * random.uniform(0, 0.5)
+
+                    logger.debug(
+                        f"Retry {attempt}/{max_attempts} for {func.__name__}, "
+                        f"waiting {backoff:.1f}s: {e}",
+                        extra={
+                            "function": func.__name__,
+                            "attempt": attempt,
+                            "backoff": backoff,
+                            "jitter": jitter,
+                            "error": str(e),
+                        },
+                    )
+                    if on_retry:
+                        on_retry(attempt, e)
+                    time.sleep(backoff)
+
+            raise RetryExhaustedError(
+                message=f"Retry failed for {func.__name__}",
+                attempts=max_attempts,
+                last_error=last_exception,
+            )
+
+        return wrapper
+
+    return decorator
+
+
 def retry_with_backoff(
     max_attempts: int | None = None,
     backoff_base: float | None = None,
@@ -117,130 +231,16 @@ def retry_with_backoff(
 
     Returns:
         Decorated function
-
-    Example:
-        @retry_with_backoff(max_attempts=3, exceptions=(ConnectionError, TimeoutError))
-        def fetch_data():
-            ...
-
-        # With jitter (recommended for distributed systems)
-        @retry_with_backoff(max_attempts=5, jitter=True)
-        async def api_call():
-            ...
     """
     _max_attempts = max_attempts or settings.retry.max_retries
     _backoff_base = backoff_base or settings.retry.backoff_base
     _backoff_max = backoff_max or settings.retry.backoff_max
     _jitter = jitter if jitter is not None else settings.retry.backoff_jitter
 
-    if TENACITY_AVAILABLE:
-        # Use tenacity for production-grade retry
-        def decorator(func: Callable[..., T]) -> Callable[..., T]:
-            # Choose wait strategy based on jitter setting
-            wait_strategy: wait_exponential | wait_exponential_jitter
-            if _jitter:
-                wait_strategy = wait_exponential_jitter(
-                    multiplier=_backoff_base,
-                    max=_backoff_max,
-                    jitter=_backoff_max / 2,  # Up to half of max as jitter
-                )
-            else:
-                wait_strategy = wait_exponential(
-                    multiplier=_backoff_base,
-                    max=_backoff_max,
-                )
-
-            log_retry = before_sleep_log(logger, log_level=20)
-
-            def before_retry(state: tenacity.RetryCallState) -> None:
-                log_retry(state)
-                if on_retry and state.outcome:
-                    error = state.outcome.exception()
-                    if isinstance(error, Exception):
-                        on_retry(state.attempt_number, error)
-
-            # Build retry decorator
-            retry_decorator = retry(
-                stop=stop_after_attempt(_max_attempts),
-                wait=wait_strategy,
-                retry=retry_if_exception_type(exceptions),
-                before_sleep=before_retry,
-                reraise=False,
-            )
-
-            @functools.wraps(func)
-            def wrapper(*args: Any, **kwargs: Any) -> T:
-                try:
-                    return retry_decorator(func)(*args, **kwargs)
-                except tenacity.RetryError as e:
-                    raise RetryExhaustedError(
-                        message=f"All {_max_attempts} retry attempts exhausted for {func.__name__}",
-                        attempts=_max_attempts,
-                        last_error=e.last_attempt.exception() if e.last_attempt else None,
-                    ) from e
-
-            return wrapper
-
-        return decorator
-
-    else:
-        # Fallback: Custom implementation with jitter
-        def decorator(func: Callable[..., T]) -> Callable[..., T]:
-            @functools.wraps(func)
-            def wrapper(*args: Any, **kwargs: Any) -> T:
-                last_exception: Exception | None = None
-
-                for attempt in range(1, _max_attempts + 1):
-                    try:
-                        return func(*args, **kwargs)
-                    except exceptions as e:
-                        last_exception = e
-
-                        if attempt == _max_attempts:
-                            logger.warning(
-                                f"Retry exhausted for {func.__name__} after {attempt} attempts",
-                                extra={"function": func.__name__, "attempts": attempt},
-                            )
-                            raise RetryExhaustedError(
-                                message=f"All {_max_attempts} retry attempts exhausted for {func.__name__}",
-                                attempts=_max_attempts,
-                                last_error=last_exception,
-                            ) from last_exception
-
-                        # Calculate backoff with optional jitter
-                        backoff = min(_backoff_base**attempt, _backoff_max)
-                        if _jitter:
-                            # Add up to 50% jitter
-                            jitter_amount = backoff * random.uniform(0, 0.5)
-                            backoff = backoff + jitter_amount
-
-                        logger.debug(
-                            f"Retry {attempt}/{_max_attempts} for {func.__name__}, "
-                            f"waiting {backoff:.1f}s: {e}",
-                            extra={
-                                "function": func.__name__,
-                                "attempt": attempt,
-                                "backoff": backoff,
-                                "jitter": _jitter,
-                                "error": str(e),
-                            },
-                        )
-
-                        if on_retry:
-                            on_retry(attempt, e)
-
-                        time.sleep(backoff)
-
-                # Should never reach here
-                raise RetryExhaustedError(
-                    message=f"Retry failed for {func.__name__}",
-                    attempts=_max_attempts,
-                    last_error=last_exception,
-                )
-
-            return wrapper
-
-        return decorator
+    builder = (
+        _build_tenacity_retry_decorator if TENACITY_AVAILABLE else _build_fallback_retry_decorator
+    )
+    return builder(_max_attempts, _backoff_base, _backoff_max, _jitter, exceptions, on_retry)
 
 
 def retry_on_exception(
